@@ -176,7 +176,7 @@ let source = canTab ? store.get('source', 'tab') : 'mic';
 const BUF = 512, NFFT = 1024, MAXSEC = 12;
 let ctx = null, proc = null, srcNode = null, micStream = null, sink = null;
 let hopSec = BUF / 48000, envCap = 0;
-let env, envL, envT;         // circular onset envelopes (full band, low band) + times
+let env, envL, envB, envT;         // circular onset envelopes (full band, low band) + times
 let envN = 0;                // total frames written
 let prevMag = null, prevBuf = new Float32Array(BUF);
 let anchorT0 = null, framesIn = 0;
@@ -204,7 +204,8 @@ function fft() {
     }
   }
 }
-let maxBin = 0, lowBin = 0;
+let maxBin = 0, lowBin = 0, bassBin = 0;
+const prevLin = new Float32Array(64);   // bass bins, linear magnitude (keeps loud vs soft hits apart)
 
 function onAudio(e) {
   const x = e.inputBuffer.getChannelData(0);
@@ -212,16 +213,17 @@ function onAudio(e) {
   for (let i = 0; i < BUF; i++) { re[i] = prevBuf[i] * win[i]; re[i + BUF] = x[i] * win[i + BUF]; im[i] = 0; im[i + BUF] = 0; }
   prevBuf.set(x);
   fft();
-  let flux = 0, fluxL = 0;
+  let flux = 0, fluxL = 0, fluxB = 0;
   for (let k = 1; k < maxBin; k++) {
     const m = Math.log1p(100 * Math.hypot(re[k], im[k]));
     if (prevMag) { const d = m - prevMag[k]; if (d > 0) { flux += d; if (k < lowBin) fluxL += d; } }
     prevMag ? (prevMag[k] = m) : 0;
   }
+  for (let k = 1; k < bassBin; k++) { const lin = Math.hypot(re[k], im[k]); const d = lin - prevLin[k]; if (d > 0) fluxB += d; prevLin[k] = lin; }
   if (!prevMag) { prevMag = new Float32Array(NFFT / 2); for (let k = 1; k < maxBin; k++) prevMag[k] = Math.log1p(100 * Math.hypot(re[k], im[k])); }
   const t = anchorT0 + framesIn * hopSec; // centre of the analysis window (end of prev buffer)
   framesIn++;
-  const idx = envN % envCap; env[idx] = flux; envL[idx] = fluxL; envT[idx] = t; envN++;
+  const idx = envN % envCap; env[idx] = flux; envL[idx] = fluxL; envB[idx] = fluxB; envT[idx] = t; envN++;
 }
 
 function getEnv(seconds) {
@@ -289,6 +291,8 @@ function analyze() {
   }
   const beatTime = tEnd - bestPh * hopSec;
   applyEstimate(fine, beatTime, peakiness);
+  learnDownbeat(tEnd);
+  if (clk) setStatus('live', userOne ? 'Lo tengo (tu 1) — toca «Fijar» cuando quieras' : db.bass === null ? 'Tengo el pulso — buscando el 1 en el bajo…' : 'Lo tengo (1 por el bajo) — toca «Fijar» cuando quieras');
 }
 
 // smooth + subtract local mean + half-wave rectify
@@ -330,6 +334,7 @@ function applyEstimate(bpm, beatTime, peak) {
     clk.i = -halfShift; // so beatTime + halfShift lands on integer
     oneIndex = Math.ceil(beatAt(now));
     history = history.slice(-2);
+    resetDownbeat(); userOne = false;
   } else {
     const cur = 60 / clk.P;
     if (Math.abs(bpm - cur) / cur > 0.03) {
@@ -349,6 +354,48 @@ function applyEstimate(bpm, beatTime, peak) {
   setStatus('live', st >= 4 ? 'Lo tengo — toca «Fijar» cuando quieras' : 'Escuchando… afinando');
   drawConf(st);
   showBpm();
+}
+
+// ---------- finding the 1 from the bass ----------
+// Every beat we measure how hard the bass hits right on it. The bar start is the
+// position (of 4) where the bass hits hardest; between 1 and 5 we take the stronger.
+// Bachata: the bass marks the 1. Salsa: the tumbao bass lands on 4 and 8, so the 1 is the beat after.
+let db = null;           // { sums, wts, last, bass, cand, candN }
+let userOne = false;     // the user marked the 1 — stop guessing
+function resetDownbeat() { db = { sums: new Float64Array(8), wts: new Float64Array(8), last: null, bass: null, cand: null, candN: 0 }; }
+resetDownbeat();
+const mod8 = b => ((b % 8) + 8) % 8;
+function bassAt(t0, t1) {
+  if (anchorT0 === null) return null;
+  const j0 = Math.ceil((t0 - anchorT0) / hopSec), j1 = Math.floor((t1 - anchorT0) / hopSec);
+  if (j0 <= envN - envCap || j1 >= envN || j1 < j0) return null;
+  let m = 0; for (let j = j0; j <= j1; j++) m = Math.max(m, envB[j % envCap]);
+  return m;
+}
+function oneFromBass(bass) { return genre === 'salsa' ? mod8(bass + 1) : bass; }
+function learnDownbeat(tEnd) {
+  if (!clk || halfShift) return;
+  const last = Math.floor(beatAt(tEnd - 0.1));
+  if (db.last === null) db.last = Math.ceil(beatAt(anchorT0 + Math.max(0, envN - envCap + 2) * hopSec + 0.06)) - 1;
+  for (let b = db.last + 1; b <= last; b++) {
+    const tb = clk.t + (b - clk.i) * clk.P;
+    const v = bassAt(tb - 0.05, tb + 0.07);
+    if (v === null) continue;
+    for (let r = 0; r < 8; r++) { db.sums[r] *= 0.985; db.wts[r] *= 0.985; }
+    db.sums[mod8(b)] += v; db.wts[mod8(b)] += 1;
+  }
+  db.last = Math.max(db.last, last);
+  if (Math.min(...db.wts) < 1.5) return;
+  const m = [...db.sums].map((v, r) => v / db.wts[r]);
+  const bar = [0, 1, 2, 3].map(q => m[q] + m[q + 4]);
+  const order = [0, 1, 2, 3].sort((a, b) => bar[b] - bar[a]);
+  if (bar[order[0]] < 1.12 * bar[order[1]]) return;      // bass not clear enough yet
+  const q = order[0], bass = m[q] >= m[q + 4] ? q : q + 4;
+  if (db.bass === null || bass === db.bass) { db.cand = null; db.candN = 0; }
+  else if (db.cand === bass && ++db.candN >= 4) { db.cand = null; db.candN = 0; }
+  else { if (db.cand !== bass) { db.cand = bass; db.candN = 1; } return; }
+  db.bass = bass;
+  if (!userOne) oneIndex = oneFromBass(bass);
 }
 
 // ---------- tap tempo ----------
@@ -378,11 +425,13 @@ function markOne() {
   const b = beatAt(t), near = Math.round(b), frac = b - near;
   if (Math.abs(frac) > 0.3) shiftHalf(frac > 0 ? -0.5 : 0.5);
   oneIndex = Math.round(beatAt(t));
+  userOne = true;
   flashOnce();
 }
 function shiftHalf(dir = 0.5) {
   if (!clk) return;
   clk.i += dir; halfShift = (halfShift + 0.5) % 1;
+  resetDownbeat();
 }
 
 // ---------- clicks ----------
@@ -416,15 +465,16 @@ async function ensureCtx() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     hopSec = BUF / ctx.sampleRate;
     envCap = Math.ceil(MAXSEC / hopSec);
-    env = new Float32Array(envCap); envL = new Float32Array(envCap); envT = new Float64Array(envCap);
+    env = new Float32Array(envCap); envL = new Float32Array(envCap); envB = new Float32Array(envCap); envT = new Float64Array(envCap);
     maxBin = Math.min(NFFT / 2, Math.round(10000 / (ctx.sampleRate / NFFT)));
     lowBin = Math.max(3, Math.round(250 / (ctx.sampleRate / NFFT)));
+    bassBin = Math.max(3, Math.round(180 / (ctx.sampleRate / NFFT)) + 1);
     sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);
   }
   if (ctx.state !== 'running') await ctx.resume();
 }
 function resetAnalysis() {
-  envN = 0; framesIn = 0; anchorT0 = null; prevMag = null; prevBuf.fill(0);
+  envN = 0; framesIn = 0; anchorT0 = null; prevMag = null; prevBuf.fill(0); prevLin.fill(0);
   history = []; pending = null;
 }
 async function startListening() {
@@ -477,25 +527,38 @@ function stopAll() {
 
 // demo signal for testing without a microphone (?demo=180)
 function makeDemo(bpm) {
-  const sr = ctx.sampleRate, secs = 40, buf = ctx.createBuffer(1, sr * secs, sr), x = buf.getChannelData(0);
-  const P = 60 / bpm;
+  const sr = ctx.sampleRate, P = 60 / bpm;
+  const secs = Math.round(40 / (8 * P)) * 8 * P;
+  const buf = ctx.createBuffer(1, Math.round(sr * secs), sr), x = buf.getChannelData(0);
   for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * 0.01;
   const hit = (t, f, dec, amp, noise) => {
     const s0 = Math.floor(t * sr);
-    for (let i = 0; i < sr * 0.25 && s0 + i < x.length; i++) {
-      const tt = i / sr, envv = Math.exp(-tt / dec) * amp;
-      x[s0 + i] += envv * (noise ? (Math.random() * 2 - 1) : Math.sin(2 * Math.PI * f * tt * (1 + Math.exp(-tt * 30))));
+    for (let i = 0; i < sr * 0.4 && s0 + i < x.length; i++) {
+      const tt = i / sr, envv = Math.min(1, tt * 400) * Math.exp(-tt / dec) * amp;
+      x[s0 + i] += envv * (noise ? (Math.random() * 2 - 1) : Math.sin(2 * Math.PI * f * tt));
     }
   };
-  for (let b = 0; b * P < secs; b++) {
-    const t = 0.37 + b * P, pos = b % 8;
-    hit(t, 60, 0.08, pos % 4 === 0 ? 0.9 : 0.55, false);            // kick, stronger on 1/5
-    hit(t + P / 2, 0, 0.02, 0.25, true);                             // off-beat shaker
-    if (pos === 2 || pos === 6) hit(t + P / 2, 400, 0.05, 0.45, false); // conga on the "and"
-    hit(t, 0, 0.015, 0.2, true);
+  const nb = Math.round(secs / P);
+  for (let b = 0; b < nb; b++) {
+    const t = b * P, pos = b % 8;
+    if (genre === 'salsa') {
+      if (pos === 3 || pos === 7) hit(t, 98, 0.3, 0.8, false);          // tumbao bass on 4 / 8
+      if (pos === 1 || pos === 5) hit(t + P / 2, 82, 0.3, 0.8, false);   // and on the "and" of 2 / 6
+      if (pos === 3 || pos === 7) { hit(t, 330, 0.06, 0.5, false); hit(t + P / 2, 330, 0.06, 0.5, false); } // conga open tones
+      hit(t, 800, 0.03, 0.35, false);                                     // cowbell every beat
+      if ([0, 1.5, 3, 5, 6].includes(pos)) hit(t, 2500, 0.02, 0.3, false); // clave-ish
+    } else {
+      if (pos === 0) hit(t, 73, 0.35, 0.9, false);                        // bass marks the 1
+      if (pos === 4) hit(t, 73, 0.35, 0.7, false);                        // and the 5, a bit softer
+      if (pos === 2 || pos === 6) hit(t, 98, 0.2, 0.35, false);
+      if (pos === 1 || pos === 5) hit(t + P / 2, 110, 0.15, 0.3, false);
+      hit(t, 0, 0.03, 0.22, true); hit(t + P / 2, 0, 0.03, 0.15, true);   // güira
+      if (pos === 3 || pos === 7) hit(t, 700, 0.05, 0.6, false);          // bongó on the 4 / 8 tap
+    }
   }
-  const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start();
-  window.__demoStart = ctx.currentTime + 0.37; window.__demoP = P;
+  const startAt = 3 * P;                                                   // start mid-phrase on purpose
+  const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(ctx.currentTime, startAt);
+  window.__demoStart = ctx.currentTime - startAt; window.__demoP = P;
   return s;
 }
 
@@ -563,6 +626,7 @@ function frame() {
 $('genre').addEventListener('click', e => {
   const g = e.target.dataset.g; if (!g) return;
   genre = g; store.set('genre', g); buildDots(); history = []; pending = null;
+  if (db.bass !== null && !userOne) oneIndex = oneFromBass(db.bass);
 });
 $('sound').addEventListener('click', e => {
   const s = e.target.dataset.s; if (!s) return;
