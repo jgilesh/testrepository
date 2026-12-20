@@ -273,39 +273,30 @@ footer .fdots i{width:7px;height:7px;border-radius:50%;background:var(--prin)}
 
 /* practice block (new) */
 .practice{margin-bottom:26px}
-.pr-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px}
-.pr-main{display:grid;grid-template-columns:.9fr 1.1fr;background:#fff;border:1px solid var(--timb);border-radius:var(--r);overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
-.pr-main:hover{transform:translateY(-6px);box-shadow:0 26px 48px -30px rgba(43,47,56,.6);border-color:var(--char)}
-.pr-main:hover .go{background:var(--prin);color:#fff;transform:rotate(-45deg)}
-.pr-art{background:var(--char);display:grid;place-items:center;padding:22px;position:relative;overflow:hidden;min-height:220px}
-.pr-art::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;right:-18%;top:-30%;background:var(--prin);opacity:.16}
-.pr-art svg{position:relative;width:100%;height:auto}
-.pr-body{padding:24px 26px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
-.pr-body .tag{display:block;font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--prin);margin-bottom:8px}
-.pr-body h3{font-family:var(--disp);font-weight:400;font-size:2rem;line-height:1.02;letter-spacing:-.5px}
-.pr-body p{font-size:14.5px;color:var(--taupe);margin-top:8px;max-width:34ch;line-height:1.45}
-.pr-foot{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.pr-foot span.n{font-size:13px;font-weight:600;color:var(--char)}
-.pr-body .go{background:var(--char);color:var(--isa)}
-.pr-soon{background:var(--champ);border-radius:var(--r);padding:22px 24px 16px;display:flex;flex-direction:column}
-.pr-soon h4{font-family:var(--disp);font-weight:400;font-size:1.45rem;line-height:1.05}
-.pr-soon>p{font-size:13.5px;color:var(--char);opacity:.75;margin:6px 0 10px;line-height:1.4}
-.pr-soon ul{list-style:none;margin-top:auto}
-.pr-soon li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(58,63,74,.14);font-size:14.5px;font-weight:500}
-.pr-soon li b{font-family:var(--disp);font-weight:400;font-size:1.05rem;width:24px;color:var(--char)}
-.pr-soon li span{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--char);opacity:.6}
+.pr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pr{display:grid;grid-template-columns:104px minmax(0,1fr);background:#fff;border:1px solid var(--timb);border-radius:20px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+a.pr:hover{transform:translateY(-4px);box-shadow:0 22px 40px -28px rgba(43,47,56,.6);border-color:var(--char)}
+a.pr:hover .go{background:var(--prin);color:#fff;transform:rotate(-45deg)}
+.pr-art{background:var(--char);color:var(--isa);display:grid;place-items:center;padding:14px;position:relative;overflow:hidden}
+.pr-art::before{content:"";position:absolute;width:90%;aspect-ratio:1;border-radius:50%;right:-40%;top:-30%;background:var(--prin);opacity:.18}
+.pr-art svg{position:relative;width:100%;height:auto;max-height:84px}
+.pr-body{padding:14px 16px 14px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.pr-body .tag{display:block;font-size:10.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--prin);margin:0}
+.pr-body h3{font-family:var(--disp);font-weight:400;font-size:1.4rem;line-height:1.05;letter-spacing:-.3px}
+.pr-body p{font-size:13px;color:var(--taupe);line-height:1.35}
+.pr-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:8px}
+.pr-foot span.n{font-size:12.5px;font-weight:600;color:var(--char)}
+.pr-body .go{width:34px;height:34px;font-size:15px;background:var(--char);color:var(--isa)}
+.pr.soon{opacity:.6}.pr.soon .n{color:var(--taupe);font-weight:700;letter-spacing:1.6px;text-transform:uppercase;font-size:10.5px}
 .sub-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 16px}
 .sub-head h3{font-family:var(--disp);font-weight:400;font-size:1.7rem;letter-spacing:-.4px;line-height:1}
 .sub-head span{font-size:14px;color:var(--taupe)}
 .bento-head{margin-top:44px}
-@media (max-width:980px){.pr-grid{grid-template-columns:1fr}}
+@media (max-width:980px){.pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
   .sub-head{flex-direction:column;gap:4px}
-  .pr-main{grid-template-columns:1fr}
-  .pr-art{min-height:0;padding:16px 18px}
-  .pr-art svg{max-height:150px}
-  .pr-body{padding:18px 18px 18px;gap:14px}
-  .pr-body h3{font-size:1.7rem}
+  .pr-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .pr{grid-template-columns:88px minmax(0,1fr);border-radius:16px}
   .sub-head h3{font-size:1.45rem}
   .bento-head{margin-top:34px}
 }
@@ -503,12 +494,12 @@ footer .fdots i{width:7px;height:7px;border-radius:50%;background:var(--prin)}
       <div class="path" aria-hidden="true"><span class="first">01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></div>
 
       <div class="mods">
-        <a class="mod" href="https://the-hub-sable.vercel.app/options-101/foundations/"><div class="art"><span class="num">01</span><svg><use href="#art-foundations"/></svg></div><div class="body"><div><h3>foundations</h3><p>money basics before options.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
-        <a class="mod" href="https://the-hub-sable.vercel.app/options-101/introduction/"><div class="art"><span class="num">02</span><svg><use href="#art-intro"/></svg></div><div class="body"><div><h3>intro to options</h3><p>calls, puts, and contracts.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
-        <a class="mod" href="https://the-hub-sable.vercel.app/options-101/options-chain/"><div class="art"><span class="num">03</span><svg><use href="#art-chain"/></svg></div><div class="body"><div><h3>the options chain</h3><p>read every column.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
+        <a class="mod" href="/options-101/foundations/"><div class="art"><span class="num">01</span><svg><use href="#art-foundations"/></svg></div><div class="body"><div><h3>foundations</h3><p>money basics before options.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
+        <a class="mod" href="/options-101/introduction/"><div class="art"><span class="num">02</span><svg><use href="#art-intro"/></svg></div><div class="body"><div><h3>intro to options</h3><p>calls, puts, and contracts.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
+        <a class="mod" href="/options-101/options-chain/"><div class="art"><span class="num">03</span><svg><use href="#art-chain"/></svg></div><div class="body"><div><h3>the options chain</h3><p>read every column.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
         <a class="mod" href="/options-101/technical-analysis/"><div class="art"><span class="num">04</span><svg><use href="#art-ta"/></svg></div><div class="body"><div><h3>technical analysis</h3><p>trends, levels, signals.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
-        <a class="mod" href="https://the-hub-sable.vercel.app/options-101/trade-planning/"><div class="art"><span class="num">05</span><svg><use href="#art-plan"/></svg></div><div class="body"><div><h3>trade planning</h3><p>from idea to order.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
-        <a class="mod" href="https://the-hub-sable.vercel.app/options-101/trade-management/"><div class="art"><span class="num">06</span><svg><use href="#art-manage"/></svg></div><div class="body"><div><h3>trade management</h3><p>from fill to exit.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
+        <a class="mod" href="/options-101/trade-planning/"><div class="art"><span class="num">05</span><svg><use href="#art-plan"/></svg></div><div class="body"><div><h3>trade planning</h3><p>from idea to order.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
+        <a class="mod" href="/options-101/trade-management/"><div class="art"><span class="num">06</span><svg><use href="#art-manage"/></svg></div><div class="body"><div><h3>trade management</h3><p>from fill to exit.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
       </div>
     </div>
   </section>
@@ -525,30 +516,12 @@ footer .fdots i{width:7px;height:7px;border-radius:50%;background:var(--prin)}
       <div class="practice" id="practice">
         <div class="sub-head"><h3>practice</h3><span>one per module · made-up scenarios, no real money</span></div>
         <div class="pr-grid">
-          <a class="pr-main" href="/practice/technical-analysis/">
-            <div class="pr-art"><svg viewBox="0 0 400 250" fill="none" aria-hidden="true">
-<path d="M16 84h368" stroke="#F9BC8A" stroke-width="2" stroke-dasharray="7 7"/>
-<g stroke-width="2.6" stroke-linecap="round"><path d="M44 170v56" stroke="#3FA36C"/><path d="M84 132v60" stroke="#3FA36C"/><path d="M124 84v66" stroke="#3FA36C"/><path d="M164 104v58" stroke="#D0604A"/><path d="M204 126v48" stroke="#D0604A"/><path d="M244 96v62" stroke="#3FA36C"/><path d="M284 86v38" stroke="#3FA36C"/><path d="M324 30v66" stroke="#3FA36C"/><path d="M364 20v40" stroke="#3FA36C"/></g>
-<rect x="33" y="184" width="22" height="32" rx="3" fill="#3FA36C"/><rect x="73" y="144" width="22" height="40" rx="3" fill="#3FA36C"/><rect x="113" y="98" width="22" height="46" rx="3" fill="#3FA36C"/><rect x="153" y="112" width="22" height="38" rx="3" fill="#D0604A"/><rect x="193" y="136" width="22" height="28" rx="3" fill="#D0604A"/><rect x="233" y="108" width="22" height="44" rx="3" fill="#3FA36C"/><rect x="273" y="92" width="22" height="20" rx="3" fill="#3FA36C"/><rect x="313" y="38" width="22" height="54" rx="3" fill="#3FA36C"/><rect x="353" y="26" width="22" height="22" rx="3" fill="#3FA36C"/>
-<circle cx="124" cy="72" r="5" stroke="#F9BC8A" stroke-width="2"/><circle cx="244" cy="84" r="5" stroke="#F9BC8A" stroke-width="2"/>
-</svg></div>
-            <div class="pr-body">
-              <div><span class="tag">module 04 · technical analysis</span><h3>chart challenge</h3><p>charts that move. read them, place a practice order, and watch the delta.</p></div>
-              <div class="pr-foot"><span class="n">5 sets · 20 charts</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div>
-            </div>
-          </a>
-          <div class="pr-soon">
-            <h4>more practice on the way</h4>
-            <p>each module gets its own.</p>
-            <ul>
-              <li><b>01</b>foundations<span>soon</span></li>
-              <li><b>02</b>intro to options<span>soon</span></li>
-              <li><b>03</b>the options chain<span>soon</span></li>
-              <li><b>05</b>trade planning<span>soon</span></li>
-              <li><b>06</b>trade management<span>soon</span></li>
-            </ul>
-          </div>
-        </div>
+          <a class="pr" href="/practice/foundations/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-foundations"/></svg></div><div class="pr-body"><span class="tag">module 01</span><h3>foundations</h3><p>know the number before the screen shows it.</p><div class="pr-foot"><span class="n">10 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/introduction/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-intro"/></svg></div><div class="pr-body"><span class="tag">module 02</span><h3>intro to options</h3><p>calls, puts, cost and the order ticket.</p><div class="pr-foot"><span class="n">10 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/options-chain/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-chain"/></svg></div><div class="pr-body"><span class="tag">module 03</span><h3>the options chain</h3><p>read a chain and pick the contract.</p><div class="pr-foot"><span class="n">15 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/technical-analysis/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-ta"/></svg></div><div class="pr-body"><span class="tag">module 04</span><h3>technical analysis</h3><p>charts that move. read them, then decide.</p><div class="pr-foot"><span class="n">19 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/trade-planning/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-plan"/></svg></div><div class="pr-body"><span class="tag">module 05</span><h3>trade planning</h3><p>size it, write the exit, then enter.</p><div class="pr-foot"><span class="n">11 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/trade-management/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-manage"/></svg></div><div class="pr-body"><span class="tag">module 06</span><h3>trade management</h3><p>a trade plays out. hold, take profit or cut.</p><div class="pr-foot"><span class="n">12 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a></div>
       </div>
       <div class="sub-head bento-head"><h3>tools</h3><span>7 tools</span></div>
       <div class="bento">

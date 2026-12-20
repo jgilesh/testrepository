@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>preview · Trade Management — demystified</title>
+<meta name="description" content="Options 101, module 06: from fill to exit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* demystified · Option A ("the path") module styles */
+:root{--isa:#F9F6F1;--champ:#F4D7C3;--peach:#F9BC8A;--char:#3A3F4A;--ink:#2B2F38;--timb:#D6D1CB;--taupe:#88888B;--prin:#FF993F;--tang:#FF9B61;
+--bull:#2F8F5B;--bull-l:#3FA36C;--bull-t:#EAF4ED;--bear:#C2543F;--bear-l:#D0604A;--bear-t:#FAECE8;
+--disp:'Old Standard TT',Georgia,'Times New Roman',serif;--body:'Work Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:150px}
+body{background:var(--isa);color:var(--char);font-family:var(--body);line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{color:inherit;font:inherit}
+svg.ic{width:1em;height:1em;flex:none;vertical-align:-.125em}
+.wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(249,246,241,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(58,63,74,.08)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.back{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;padding:9px 14px 9px 10px;border-radius:999px;background:#fff;border:1px solid var(--timb)}
+.back svg{transform:rotate(180deg)}
+.back:hover{border-color:var(--char)}
+.back:focus-visible,.brand:focus-visible{outline:2px solid var(--prin);outline-offset:2px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{height:13px;width:auto}.brand b{font-family:var(--disp);font-weight:400;font-size:21px}
+
+/* hero */
+.mhero{padding:48px 0 12px}
+.mhero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.crumb{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--taupe)}
+.crumb .sw{width:12px;height:12px;border-radius:4px;background:var(--prin)}.crumb b{color:var(--char)}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(3rem,7.4vw,5.4rem);line-height:.94;letter-spacing:-2px;margin:18px 0 14px;text-wrap:balance}
+.anchor{font-family:var(--disp);font-style:italic;font-size:1.35rem;color:var(--taupe);max-width:34ch}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.meta span{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:#fff;border:1px solid var(--timb);padding:8px 13px;border-radius:999px}
+.meta svg{color:var(--prin)}
+.meta a.pdf{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 14px 8px 12px;border-radius:999px;background:var(--char);color:var(--isa);border:1px solid var(--char);transition:background .15s}
+.meta a.pdf svg{color:var(--peach);font-size:15px}
+.meta a.pdf:hover{background:var(--ink)}
+.meta a.pdf:focus-visible{outline:2px solid var(--prin);outline-offset:2px}
+.cover{aspect-ratio:4/3;max-width:100%;border-radius:28px;display:grid;place-items:center;padding:58px 40px 26px;position:relative;overflow:hidden}
+.cover.light{background:var(--champ);color:var(--char)}
+.cover.dark{background:var(--char);color:var(--isa)}
+.cover::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;right:-14%;top:-22%}
+.cover.light::before{background:var(--peach)}
+.cover.dark::before{background:var(--prin);opacity:.16}
+.cover svg{position:relative;width:100%;height:100%}
+.cover .num{position:absolute;left:24px;top:16px;font-family:var(--disp);font-size:2.6rem;line-height:1}
+.cover.light .num{color:var(--char)}.cover.dark .num{color:var(--peach)}
+
+/* section path */
+.steps{position:sticky;top:66px;z-index:15;background:var(--isa);padding:20px 0 16px;margin-top:34px;border-bottom:1px solid rgba(58,63,74,.08)}
+.steps .wrap{display:grid;grid-template-columns:repeat(var(--n),1fr);position:relative}
+.steps .wrap::before{content:"";position:absolute;left:calc(28px + (100% - 56px)/(var(--n)*2));right:calc(28px + (100% - 56px)/(var(--n)*2));top:23px;height:2px;background:var(--timb)}
+.step{position:relative;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;font:600 13.5px/1.2 var(--body);color:var(--taupe);text-align:center;padding:0 6px}
+.step .dot{width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--timb);display:grid;place-items:center;font-size:20px;transition:all .2s}
+.step:hover .dot{border-color:var(--char);color:var(--char)}
+.step:focus-visible{outline:none}.step:focus-visible .dot{outline:2px solid var(--prin);outline-offset:3px}
+.step[aria-selected="true"]{color:var(--char)}
+.step[aria-selected="true"] .dot{background:var(--prin);border-color:var(--prin);color:#fff;box-shadow:0 10px 22px -10px rgba(255,153,63,.9)}
+.step.done .dot{border-color:var(--prin);color:var(--prin)}
+
+main{padding:40px 0 0}
+.panel[hidden]{display:none}
+
+/* type inside panels */
+.panel p{margin:0 0 12px;font-size:15.5px;line-height:1.65}
+.panel p:last-child{margin-bottom:0}
+.panel strong{font-weight:600}
+.panel .lead-p{font-size:16.5px;line-height:1.65;margin-bottom:14px}
+.panel .serif{font-family:var(--disp);font-size:1.25rem;line-height:1.35}
+.panel .sub{font-family:var(--disp);font-weight:400;font-size:1.3rem;line-height:1.15;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.panel .sub svg{color:var(--prin);font-size:18px}
+.panel ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.panel li{position:relative;padding-left:18px;font-size:14.5px;line-height:1.5}
+.panel li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--taupe)}
+.klabel{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--taupe);margin:4px 0 10px}
+.klabel svg{color:var(--prin);font-size:15px}
+.bignum{font-family:var(--disp);font-size:2rem;line-height:1.05;margin:2px 0 4px}
+.nbadge{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--prin);color:#fff;font-family:var(--disp);font-size:1.1rem;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--isa);color:var(--char);border:1px solid var(--timb);white-space:nowrap}
+.chip.bull{background:var(--bull-t);color:var(--bull);border-color:#CFE5D6}
+.chip.bear{background:var(--bear-t);color:var(--bear);border-color:#F0D2CA}
+.chip.prin{background:#FFF1E4;color:#B4631C;border-color:#FAD6B4}
+.chip.gold,.chip.soft{background:var(--champ);color:var(--char);border-color:transparent}
+.chip.mute{background:#EFEDEA;color:var(--taupe);border-color:transparent}
+.chip.ink,.chip.cool{background:var(--char);color:var(--isa);border-color:var(--char)}
+
+/* layout helpers */
+.grp{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:12px 0}
+.grid{display:grid;gap:14px;margin:16px 0}
+.grid.c1{grid-template-columns:1fr}.grid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.c5,.grid.c6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{background:#fff;border-radius:20px;padding:20px 20px 18px}
+.tile .sub{margin-top:4px}
+.tile p{font-size:14.5px}
+.card{background:#fff;border-radius:22px;padding:24px 26px;margin:16px 0}
+.card.dark{background:var(--char);color:var(--isa)}
+.card.dark p{color:var(--timb)}
+.card.dark .klabel{color:var(--peach)}
+.card.accent{border-left:4px solid var(--prin)}
+.card.accent.bull{border-left-color:var(--bull-l)}.card.accent.bear{border-left-color:var(--bear-l)}
+.card.accent.cool,.card.accent.ink{border-left-color:var(--char)}.card.accent.soft,.card.accent.gold{border-left-color:var(--peach)}
+.card.accent.mute{border-left-color:var(--taupe)}.card.accent.prin{border-left-color:var(--prin)}
+.card>:first-child,.card>.grp:first-child,.card>.grp:first-child>:first-child,.card .hrow:first-child .sub,.tile>:first-child{margin-top:0}
+.card>:last-child,.card>.grp:last-child,.card>.grid:last-child{margin-bottom:0}
+.zhead{margin-bottom:14px}
+.irow-t{font-family:var(--disp);font-weight:400;font-size:1.28rem;line-height:1.2}
+.planner .card{background:rgba(249,246,241,.08);border-radius:16px;padding:14px 16px;margin:14px 0}
+.panel .planner .card p{color:var(--isa)}
+.planner .card .klabel{color:var(--peach)}
+.card .rule,.nrow .rule{background:var(--char);color:var(--isa);border-radius:16px;padding:16px 18px;gap:16px;margin:14px 0 4px}
+.card .rule .lbl,.nrow .rule .lbl{background:var(--prin);color:#fff}
+.panel .card .rule p,.panel .nrow .rule p{font-size:1.1rem}
+.card.dark .rule{background:rgba(249,246,241,.08)}
+.card :is(.grp,.sub,.hrow,.klabel,.lead,.irow):first-child{margin-top:0}
+.card.dark .tile,.card.dark .grid .tile{background:rgba(249,246,241,.08);color:var(--isa)}
+.panel .card.dark .tile p{color:var(--timb)}
+.card.dark .tile .klabel{color:var(--peach)}
+.card .card,.tile .card{background:var(--isa);padding:16px 18px;margin:12px 0 0;border-radius:16px}
+.tile .card .klabel{margin-top:0}
+.onward .klabel{color:var(--peach);margin:0 0 4px}
+.onward .serif,.onward .sub{color:var(--isa);font-family:var(--disp);font-size:1.5rem;margin:0 0 6px}
+.panel .onward p{color:var(--timb);font-size:14.5px}
+.onward .grp{margin:0}
+.gsec h3{display:flex;align-items:center;gap:12px}
+.gsec h3 svg{font-size:26px;color:var(--prin)}
+.cinfo-g .rule.in{flex-direction:column;align-items:flex-start;gap:10px}.zhead span:last-child{font-weight:600}
+.card .grid .tile,.acc-b .tile{background:var(--isa)}
+.nrow{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--timb)}
+.nrow:first-child{border-top:0}
+.nrow .nbadge{margin:0}
+.nrow-b{flex:1;min-width:0}.nrow-b .sub{margin:4px 0 6px}
+.hrow{display:flex;gap:14px;align-items:center;margin:0 0 14px}
+.hrow-b{flex:1;min-width:0}.hrow-b .sub{margin:0 0 2px}.hrow-b p{color:var(--taupe);font-size:14px}
+.ico-t{flex:none;width:46px;height:46px;border-radius:14px;background:var(--champ);color:var(--char);display:grid;place-items:center;font-size:21px}
+.irow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;font-size:14.5px}
+.irow>svg{color:var(--prin)}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;margin:6px 0}
+.check svg{flex:none;width:22px;height:22px;padding:4px;border-radius:50%;background:var(--bull-t);color:var(--bull)}
+.dl{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px}
+.dl-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--prin);margin-top:.65em}
+.dl .sub{margin-top:0}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--timb)}
+.kv b{font-family:var(--disp);font-weight:400;font-size:1.25rem;line-height:1.2}
+.kv p{margin:0}
+.figrow{display:flex;gap:22px;align-items:center;margin:14px 0}
+.figrow-g{flex:none}.figrow-t{flex:1;min-width:0}
+.fig{display:inline-block;background:#fff;border:1px solid var(--timb);border-radius:16px;padding:12px}
+.fig svg{display:block;max-width:100%;height:auto}
+.chart{background:var(--ink);color:var(--isa);border-radius:18px;padding:16px 18px 18px;margin:16px 0}
+.chart-label{font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--peach);margin-bottom:10px}
+.chart svg{max-width:100%;height:auto}
+
+/* section openers */
+.intro,.q{background:var(--char);color:var(--isa);border-radius:28px;padding:34px 38px;margin-bottom:6px}
+.intro .lbl,.q .lbl{display:block;font-size:11.5px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--peach);margin-bottom:12px}
+.panel .intro p{font-family:var(--disp);font-size:clamp(1.35rem,2.6vw,1.8rem);line-height:1.3;margin:0}
+.q{display:grid;grid-template-columns:1.1fr .9fr;gap:36px}
+.q h2{font-family:var(--disp);font-weight:400;font-size:clamp(1.8rem,3.4vw,2.5rem);line-height:1.08;margin:0 0 20px}
+.choices{display:flex;gap:10px;flex-wrap:wrap}
+.choices span{font-size:14px;font-weight:600;padding:10px 17px;border-radius:999px;border:1px solid rgba(249,246,241,.25)}
+.choices span.go{background:var(--prin);border-color:var(--prin);color:#fff}
+.q .act{border-left:2px solid var(--prin);padding-left:24px;align-self:center}
+.panel .q .act p{color:var(--timb);font-size:16px;margin-top:6px}
+.lead{margin:0 0 8px}
+.lead h2{font-family:var(--disp);font-weight:400;font-size:clamp(2rem,4vw,2.8rem);line-height:1.02}
+.lead+.lede,.lead+p{color:var(--taupe);font-size:16px;max-width:62ch}
+
+/* headings */
+.sec{margin:44px 0 16px}
+.sec h3{font-family:var(--disp);font-weight:400;font-size:clamp(1.7rem,3.2vw,2.3rem);line-height:1.05}
+.sec p{margin:6px 0 0;color:var(--taupe);font-size:14.5px}
+.part-head{display:flex;align-items:center;gap:18px;margin:52px 0 20px}
+.part-head .n{flex:none;width:52px;height:52px;border-radius:16px;background:var(--prin);color:#fff;display:grid;place-items:center;font-family:var(--disp);font-size:1.6rem}
+.part-head h3{font-family:var(--disp);font-weight:400;font-size:clamp(1.8rem,3.4vw,2.4rem);line-height:1.05}
+.panel .part-head p{font-size:15px;color:var(--taupe);margin:4px 0 0}
+
+/* notes and rules */
+.note{border-radius:16px;padding:16px 18px;margin:14px 0;background:#fff;border:1px solid var(--timb)}
+.note-k{display:block;font-size:11.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px;color:var(--char)}
+.note p{font-size:14.5px}
+.note.bull{background:var(--bull-t);border-color:#CFE5D6}.note.bull .note-k{color:var(--bull)}
+.note.bear{background:var(--bear-t);border-color:#F0D2CA}.note.bear .note-k{color:var(--bear)}
+.note.prin,.note.gold,.note.soft-ico{background:var(--champ);border-color:transparent}
+.note.soft-ico{display:flex;gap:14px;align-items:flex-start}
+.note-ico{width:22px;height:22px;color:var(--char);margin-top:2px}
+.acc-b .note{background:var(--isa);border-color:transparent}
+.acc-b .note.bull{background:var(--bull-t)}.acc-b .note.bear{background:var(--bear-t)}
+.acc-b .note.prin,.acc-b .note.gold,.acc-b .note.soft-ico{background:var(--champ)}
+.rule{margin:18px 0;background:var(--prin);color:#fff;border-radius:22px;padding:26px 30px;display:flex;align-items:center;gap:22px}
+.rule .lbl{flex:none;font-size:11.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--char);background:var(--isa);padding:8px 12px;border-radius:999px}
+.panel .rule p{font-family:var(--disp);font-style:italic;font-size:clamp(1.25rem,2.3vw,1.65rem);line-height:1.25}
+.rule.in{background:var(--char);color:var(--isa);border-radius:16px;padding:16px 18px;gap:16px;margin:16px 0 4px}
+.rule.in .lbl{background:var(--prin);color:#fff}
+.panel .rule.in p{font-size:1.1rem}
+
+/* lists and comparisons */
+.li-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.li-row{display:flex;gap:14px;align-items:flex-start;background:var(--isa);border-radius:14px;padding:12px 16px}
+.li-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--prin);margin-top:.5em}
+.li-row h5,.cmp h5,.fc h5{font-size:15px;font-weight:600;margin-bottom:2px}
+.li-row p,.cmp p,.fc p{font-size:14px;color:#5B6070}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.cmp{background:var(--isa);border-radius:16px;padding:18px;border-top:4px solid var(--peach)}
+.cmp .ico-t{width:40px;height:40px;border-radius:12px;font-size:19px;margin-bottom:10px;background:#fff}
+.cmp.bull{border-top-color:var(--bull-l)}.cmp.bear{border-top-color:var(--bear-l)}.cmp.prin{border-top-color:var(--prin)}.cmp.cool{border-top-color:var(--char)}
+.flow{list-style:none;display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.panel .flow li{padding:0;display:flex;gap:12px;align-items:center}
+.panel .flow li::before{display:none}
+.flow li span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--prin);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.flow li p{margin:0}
+
+/* accordions: closed by default, triangle toggle, one open per section */
+details.acc{background:#fff;border-radius:20px;margin:0 0 10px;overflow:hidden;transition:box-shadow .2s;scroll-margin-top:150px}
+details.acc:hover{box-shadow:0 18px 36px -26px rgba(43,47,56,.5)}
+details.acc[open]{box-shadow:0 22px 44px -30px rgba(43,47,56,.55)}
+details.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 20px;font-family:var(--disp);font-size:1.3rem;line-height:1.2}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:focus-visible{outline:2px solid var(--prin);outline-offset:-2px;border-radius:20px}
+.acc-dot{flex:none;width:12px;height:12px;border-radius:4px;background:var(--taupe)}
+.acc-ico{flex:none;width:42px;height:42px;border-radius:13px;background:var(--champ);display:grid;place-items:center;font-size:19px;color:var(--char)}
+.acc.bull .acc-dot{background:var(--bull-l)}.acc.bear .acc-dot{background:var(--bear-l)}.acc.prin .acc-dot{background:var(--prin)}
+.acc.gold .acc-dot{background:var(--peach)}.acc.cool .acc-dot,.acc.ink .acc-dot{background:var(--char)}.acc.soft .acc-dot{background:var(--champ)}
+.acc.bull .acc-ico{background:var(--bull-t);color:var(--bull)}.acc.bear .acc-ico{background:var(--bear-t);color:var(--bear)}
+.acc-t{flex:1;min-width:0}
+.acc-t small{display:block;font-family:var(--body);font-size:13.5px;line-height:1.45;color:var(--taupe);margin-top:3px}
+.acc-t .chip{vertical-align:3px;margin-left:6px}
+.acc-i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--isa);transition:background .2s,color .2s}
+.acc-i::before{content:"";width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid currentColor;margin-top:2px;transition:transform .25s}
+details[open] .acc-i{background:var(--prin);color:#fff}
+details[open] .acc-i::before{transform:rotate(180deg);margin-top:-2px}
+.acc-b{padding:4px 22px 24px}
+
+/* what to look for / flags */
+.look{margin:18px 0 6px}
+.look-h{display:block;font-size:11.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--taupe);margin-bottom:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.col{border-radius:16px;padding:16px 18px;background:#fff;border:1px solid var(--timb)}
+.col b{display:block;font-size:11.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:10px}
+.col.bull{background:var(--bull-t);border-color:#CFE5D6}.col.bull b{color:var(--bull)}.col.bull li::before{background:var(--bull-l)}
+.col.bear{background:var(--bear-t);border-color:#F0D2CA}.col.bear b{color:var(--bear)}.col.bear li::before{background:var(--bear-l)}
+.col.other b{color:var(--char)}.col.plain li::before{background:var(--prin)}
+.flagcard .fc{padding:10px 0;border-top:1px solid rgba(58,63,74,.08)}
+.flagcard .fc:first-of-type{border-top:0;padding-top:0}
+
+/* trade planning pieces */
+.item{background:#fff;border-radius:20px;padding:20px;display:flex;gap:14px;align-items:flex-start;transition:transform .2s,box-shadow .2s}
+.item:hover{transform:translateY(-3px);box-shadow:0 22px 40px -26px rgba(43,47,56,.5)}
+.item .ico,.res-i .ico{flex:none;width:44px;height:44px;border-radius:13px;background:var(--champ);display:grid;place-items:center;font-size:20px;color:var(--char)}
+.item.bull .ico{background:var(--bull-t);color:var(--bull)}.item.bear .ico{background:var(--bear-t);color:var(--bear)}
+.item h4{font-family:var(--disp);font-weight:400;font-size:1.3rem;line-height:1.1;margin-bottom:6px}
+.item p{font-size:14.5px;color:#5B6070}
+.planner{background:var(--char);color:var(--isa);border-radius:22px;padding:26px 28px;margin:18px 0;position:relative;overflow:hidden}
+.planner .lbl{display:block;font-size:11.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--peach)}
+.planner h4{font-family:var(--disp);font-weight:400;font-size:1.9rem;margin:8px 0 12px}
+.planner-b{position:relative;z-index:1;max-width:62ch}
+.panel .planner p{color:var(--timb)}
+.planner .klabel{color:var(--peach)}
+.planner .mini{position:absolute;right:18px;bottom:16px;width:140px;height:105px;color:var(--isa);opacity:.9}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px;padding:13px 19px;border-radius:999px;background:var(--prin);color:#fff;margin-top:12px;transition:background .15s}
+.btn:hover{background:var(--tang)}
+.btn:focus-visible{outline:2px solid var(--char);outline-offset:2px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px}
+.domq{display:flex;gap:16px;align-items:flex-start;background:var(--champ);border-radius:22px;padding:22px 24px;margin:18px 0}
+.domq .av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--char);color:var(--isa);display:grid;place-items:center;font-family:var(--disp);font-size:1.3rem}
+.domq .lbl,.ask .lbl,.res .lbl{display:block;font-size:11.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--taupe)}
+.domq .lbl{color:var(--char)}
+.domq blockquote,.ask blockquote{font-family:var(--disp);font-style:italic;font-size:clamp(1.3rem,2.5vw,1.75rem);line-height:1.28;margin:8px 0 0}
+.ask{background:#fff;border-radius:22px;padding:26px 28px;margin:18px 0}
+.ask blockquote{margin:8px 0 18px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn div{border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+.yn .no{background:var(--isa)}.yn .yes{background:var(--champ)}
+.yn .k{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+.yn .no .k{background:#fff;color:var(--taupe);border:1px solid var(--timb)}
+.yn .yes .k{background:var(--prin);color:#fff}
+.yn p{font-size:15px;margin:0}
+.yn b{display:block;font-size:11.5px;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:2px}
+.res{margin-top:40px;padding-top:24px;border-top:1px solid var(--timb)}
+.res-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.res-i{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--timb);border-radius:16px;padding:12px 14px;transition:border-color .15s}
+.res-i:hover{border-color:var(--char)}
+.res-i b{display:block;font-size:14.5px;font-weight:600}
+.res-i small{display:block;font-size:12.5px;color:var(--taupe);line-height:1.4;margin-top:2px}
+
+/* tables */
+.tbl{overflow-x:auto;background:#fff;border-radius:18px;margin:16px 0;border:1px solid var(--timb)}
+.tbl table{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th,.tbl td{padding:12px 14px;text-align:left;vertical-align:top}
+.tbl thead th{font-size:11.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--taupe);background:var(--isa);white-space:nowrap}
+.tbl tbody tr{border-top:1px solid var(--timb)}
+.tbl tbody th,.tbl tbody td:first-child{font-weight:600}
+.tbl .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--taupe);vertical-align:0}
+.tbl .dot.bear{background:var(--bear-l)}.tbl .dot.prin{background:var(--prin)}.tbl .dot.soft{background:var(--char)}
+
+/* next section */
+.next{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:34px;cursor:pointer;text-align:left;border-radius:22px;padding:18px 18px 18px 26px;background:#fff;border:1px solid var(--timb);color:var(--char)}
+.next small{display:block;font-size:11.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--prin)}
+.next span{font-family:var(--disp);font-size:1.5rem}
+.next i{font-style:normal;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--char);color:#fff;transition:transform .2s}
+.next:hover{border-color:var(--char)}.next:hover i{transform:translateX(4px)}
+.next:focus-visible{outline:2px solid var(--prin);outline-offset:2px}
+.onward{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-top:34px;background:var(--char);color:var(--isa);border-radius:24px;padding:24px 26px}
+.onward small{display:block;font-size:11.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--peach)}
+.onward b{font-family:var(--disp);font-weight:400;font-size:1.6rem}
+.onward .btn{margin:0}
+
+/* options chain explorer */
+.seg{display:inline-flex;background:#fff;border:1px solid var(--timb);border-radius:999px;padding:4px;margin:6px 0 16px}
+.seg button{border:0;background:none;cursor:pointer;font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;color:var(--taupe);display:inline-flex;align-items:center;gap:8px}
+.seg button[aria-pressed="true"]{background:var(--char);color:var(--isa)}
+.seg button:focus-visible{outline:2px solid var(--prin);outline-offset:2px}
+.pline{background:#fff;border-radius:20px;padding:18px 18px 10px;margin:8px 0 14px}
+.pline svg{display:block;width:100%;height:auto}
+[data-mode-for][hidden]{display:none}
+.chain{overflow-x:auto;background:#fff;border-radius:18px;border:1px solid var(--timb);margin:16px 0 8px}
+.chain table{width:100%;border-collapse:collapse;min-width:760px;font-variant-numeric:tabular-nums}
+.chain th{padding:0;background:var(--isa);text-align:left}
+.chain th button{width:100%;border:0;background:none;cursor:pointer;padding:12px 10px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--taupe);text-align:left;border-bottom:3px solid transparent;white-space:nowrap}
+.chain th button:hover{color:var(--char)}
+.chain th button[aria-pressed="true"]{color:var(--char);border-bottom-color:var(--prin);background:#FFF1E4}
+.chain td{padding:10px;border-top:1px solid var(--timb);font-size:14px;cursor:pointer}
+.chain td.on{background:#FFF8F0}
+.chain td .k{font-family:var(--disp);font-size:1.05rem}
+.chain .bar{width:4px;height:26px;border-radius:2px;background:var(--timb);margin:0 auto}
+.chain tr.itm .bar{background:var(--bull-l)}.chain tr.atm .bar{background:var(--prin)}
+.chain tr.itm{background:#F7FBF8}.chain tr.atm{background:#FFFBF6}
+.chain .v-bull{color:var(--bull)}.chain .v-bear{color:var(--bear)}.chain .v-prin{color:#B4631C}.chain .v-gold{color:#A86C1F}.chain .v-mute{color:var(--taupe)}.chain .v-cool{color:var(--char)}.chain .v-soft{color:#7A5A45}
+.chain-foot{font-size:12.5px;color:var(--taupe);font-style:italic;margin:0 0 16px}
+.qref{background:#fff;border-radius:20px;padding:18px 20px;margin:12px 0}
+.dates{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.date{display:flex;flex-direction:column;align-items:center;min-width:84px;background:#fff;border:1px solid var(--timb);border-radius:14px;padding:10px 12px}
+.date b{font-size:13px;letter-spacing:1px}
+.date small{font-size:12.5px;color:var(--taupe)}
+.date.ok{border-color:var(--prin);background:#FFF6EC}
+.date.ok small{color:#B4631C;font-weight:600}
+.legend{background:#fff;border-radius:16px;padding:12px 16px}
+.legend .klabel{margin:0 6px 0 0}
+.legend-note{display:inline-flex;align-items:center;gap:6px;color:var(--taupe);font-size:13.5px}
+.card .qref-g,.qref-g{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.qref-g button{border:1px solid var(--timb);background:var(--isa);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--char)}
+.qref-g button[aria-pressed="true"]{background:var(--char);border-color:var(--char);color:var(--isa)}
+.qref-g button:focus-visible{outline:2px solid var(--prin);outline-offset:2px}
+.zone em{font-style:normal}
+.qref .klabel{justify-content:center}
+.qref-g{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.qref-g>span{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--taupe);width:84px}
+.qref button{border:1px solid var(--timb);background:var(--isa);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--char)}
+.qref button[aria-pressed="true"]{background:var(--char);border-color:var(--char);color:var(--isa)}
+.qref button:focus-visible{outline:2px solid var(--prin);outline-offset:2px}
+.cinfo{background:#fff;border-radius:22px;padding:22px 24px;margin:14px 0;border-left:4px solid var(--prin);scroll-margin-top:150px}
+.cinfo[hidden]{display:none}
+.cinfo .hrow small{display:block;color:var(--taupe);font-size:13.5px;font-style:italic}
+.cinfo .note-link{font-size:12.5px;color:var(--taupe);font-style:italic;margin-left:auto}
+.cinfo-g{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.zone{display:flex;align-items:center;gap:10px;background:var(--isa);border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:14px}
+.zone i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--taupe)}
+.zone span{flex:1;font-weight:600}
+.zone.bull i{background:var(--bull-l)}.zone.bear i{background:var(--bear-l)}.zone.prin i{background:var(--prin)}.zone.gold i{background:var(--peach)}
+.tzone{background:var(--isa);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.tzone .chip{margin:0 0 4px}
+.tzone b{display:block;font-size:14px;margin-bottom:4px}
+.tzone p{font-size:14px;margin:0}
+
+footer{margin-top:80px;border-top:1px solid var(--timb)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-top:26px;padding-bottom:40px;font-size:13px;color:var(--taupe)}
+footer .slog{font-family:var(--disp);font-style:italic;font-size:18px;color:var(--char)}
+footer .fd{display:inline-flex;gap:7px;margin-right:12px;vertical-align:middle}footer .fd i{width:7px;height:7px;border-radius:50%;background:var(--prin)}
+
+@media (max-width:900px){
+  .mhero .wrap{grid-template-columns:1fr}.cover{order:-1;aspect-ratio:16/9}
+  .grid.c3,.grid.c4,.grid.c5,.grid.c6{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .q{grid-template-columns:1fr;padding:30px}
+  .cinfo-g{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}.brand b{display:none}
+  .steps{padding:12px 0}
+  .steps .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .steps .wrap::before{display:none}.steps .wrap::-webkit-scrollbar{display:none}
+  .step{flex:none;flex-direction:row;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--timb);background:#fff}
+  .step .dot{width:30px;height:30px;font-size:15px;border:0;background:var(--isa)}
+  .step[aria-selected="true"]{background:var(--char);border-color:var(--char);color:var(--isa)}
+  .step[aria-selected="true"] .dot{box-shadow:none}
+  .intro,.q{padding:26px 22px;border-radius:22px}
+  .grid.c2,.grid.c3,.grid.c4,.grid.c5,.grid.c6,.compare,.yn{grid-template-columns:1fr}
+  .figrow{flex-direction:column;align-items:flex-start}
+  .kv{grid-template-columns:1fr;gap:4px}
+  .rule{flex-direction:column;align-items:flex-start;padding:22px}
+  .acc-b{padding:2px 16px 20px}
+  details.acc summary{padding:14px 16px;font-size:1.18rem;gap:12px}
+  .acc-ico{width:36px;height:36px;font-size:17px}
+  .card{padding:20px}
+  .planner .mini{display:none}
+  .onward{grid-template-columns:1fr}
+  .qref-g>span{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── Module 06 (Trade Management) ── */
+.concept{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.concept .note{margin:0 0 12px}
+.concept .rule.in{margin:0 0 12px}
+.note.ital p{font-style:italic}
+.ilink{color:inherit;text-decoration:underline;text-decoration-color:var(--prin);text-underline-offset:3px}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 22px}
+.pathcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#fff;border:0;border-top:4px solid var(--pc,var(--prin));border-radius:20px;padding:18px 18px 16px;cursor:pointer;font:inherit;color:var(--char);transition:transform .15s,box-shadow .2s}
+.pathcard:hover{transform:translateY(-2px);box-shadow:0 18px 34px -24px rgba(43,47,56,.6)}
+.pathcard:focus-visible{outline:2px solid var(--prin);outline-offset:3px}
+.pathcard.bull{--pc:var(--bull)}.pathcard.bear{--pc:var(--bear)}.pathcard.cool{--pc:var(--char)}
+.pathcard .ico-t{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--isa);margin-bottom:6px}
+.pathcard.bull .ico-t{background:var(--bull-t);color:var(--bull)}.pathcard.bear .ico-t{background:var(--bear-t);color:var(--bear)}
+.pc-k{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--pc)}
+.pathcard b{font-family:var(--disp);font-weight:400;font-size:1.4rem;line-height:1.15}
+.pc-q{font-family:var(--disp);font-style:italic;font-size:1rem;line-height:1.45;color:var(--taupe)}
+.pc-go{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:600;color:var(--pc)}
+.pswitch{margin-top:26px;background:#EFEAE4;border-radius:20px;padding:16px 18px}
+.pswitch .lbl{display:block;margin-bottom:10px}
+.jumps{display:flex;flex-wrap:wrap;gap:8px}
+.jump{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--timb);border-radius:999px;padding:9px 15px;font:600 13.5px/1 var(--body);color:var(--char);cursor:pointer}
+.jump:hover{border-color:var(--char)}
+.jump:focus-visible{outline:2px solid var(--prin);outline-offset:2px}
+.jump.bull svg{color:var(--bull)}.jump.bear svg{color:var(--bear)}.jump.prin svg{color:var(--prin)}
+.stepcard{background:#fff;border-radius:22px;padding:22px 24px;margin:0 0 14px;border-left:5px solid var(--sc,var(--prin))}
+.stepcard.bull{--sc:var(--bull)}.stepcard.soft{--sc:var(--char)}.stepcard.cool{--sc:var(--char)}.stepcard.gold{--sc:var(--peach)}
+.stepcard-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.stepcard-h h4{font-family:var(--disp);font-weight:400;font-size:1.45rem;line-height:1.15}
+.stepcard-b>p{font-size:15px;line-height:1.7}
+.stepcard-b .note,.stepcard-b .rule{margin:12px 0 0}
+.stepcard-b .btn{margin-top:12px}
+.res-i.soon{border-style:dashed;background:transparent}
+.res-i.soon em{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--taupe);margin-left:6px}
+.soon-btn{background:#EFEAE4;color:var(--taupe)}.soon-btn em{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:1.2px}
+.bridge{grid-template-columns:1fr auto}
+.bridge p{margin-top:6px}
+.btn.ghost-d{background:rgba(249,246,241,.1);color:var(--isa)}.btn.ghost-d:hover{background:rgba(249,246,241,.18)}
+@media (max-width:900px){.paths{grid-template-columns:1fr}.bridge{grid-template-columns:1fr}}
+@media (max-width:640px){.concept{grid-template-columns:1fr}.stepcard{padding:18px 18px}}
+.pswitch .lbl{font-size:11.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--taupe)}
+.res-i.soon em{display:block;margin:3px 0 0}
+.stepcard .tbl td:nth-child(2){background:var(--bull-t)}
+.stepcard .tbl td:nth-child(3){background:var(--bear-t)}
+.rtag{display:inline-block;vertical-align:2px;margin-left:8px;font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;padding:3px 8px;border-radius:999px;line-height:1.2}
+.rtag.module{background:var(--champ);color:var(--char)}
+.rtag.tool{background:var(--char);color:var(--isa)}
+
+/* scroll arrows for tab and chip rows that overflow on phones */
+.sa{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(58,63,74,.12);background:rgba(255,255,255,.9);color:var(--char);display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(43,47,56,.45);cursor:pointer}
+.sa svg{width:16px;height:16px}
+.sa.l{left:6px}.sa.r{right:6px}
+.sa::before{content:"";position:absolute;top:-16px;bottom:-16px;width:56px;z-index:-1;pointer-events:none}
+.sa.l::before{left:-6px;background:linear-gradient(to right,var(--isa) 45%,rgba(249,246,241,0))}
+.sa.r::before{right:-6px;background:linear-gradient(to left,var(--isa) 45%,rgba(249,246,241,0))}
+.sa:focus-visible{outline:2px solid var(--prin);outline-offset:2px}
+.sa[hidden]{display:none}
+
+
+
+/* practice button (new) */
+.meta a.practice{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:8px 15px 8px 12px;border-radius:999px;background:var(--prin);color:var(--char);border:1px solid var(--prin);transition:background .15s,transform .15s}
+.meta a.practice svg{width:15px;height:15px;flex:none;color:var(--char)}
+.meta a.practice:hover{background:var(--tang);transform:translateY(-1px)}
+.meta a.practice:focus-visible{outline:2px solid var(--char);outline-offset:2px}
+
+.pv-ribbon{background:#2B2F38;color:#F9F6F1;font:600 12px/1.3 'Work Sans',system-ui,sans-serif;letter-spacing:.3px;text-align:center;padding:8px 14px}
+.pv-ribbon b{color:#F9BC8A;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;font-size:11px;margin-right:8px}
+</style>
+<style>
+/* "the hub" button in the top bar, shown when back leads somewhere else (see back-nav.js) */
+.nav .has-hubbtn{position:relative}
+.hubbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;font:600 14px/1 'Work Sans',system-ui,-apple-system,sans-serif;color:#3A3F4A;background:#fff;border:1px solid #D6D1CB;border-radius:999px;padding:9px 15px 9px 12px;text-decoration:none;white-space:nowrap}
+.hubbtn svg{width:17px;height:17px;flex:none}
+.hubbtn:hover{border-color:#3A3F4A}
+.hubbtn:focus-visible{outline:2px solid #FF993F;outline-offset:2px}
+@media (max-width:640px){
+  .hubbtn{position:static;transform:none;margin:0 auto 0 8px;width:40px;height:40px;padding:0;justify-content:center;flex:none}
+  .hubbtn span{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art-manage" viewBox="0 0 240 180">
+  <g fill="none" stroke-width="6" stroke-linecap="round">
+    <path d="M58 90C112 90 118 34 176 34" stroke="#FF993F"/>
+    <path d="M58 90C112 90 118 72 176 72" stroke="#F9BC8A"/>
+    <path d="M58 90C112 90 118 110 176 110" stroke="#88888B"/>
+    <path d="M58 90C112 90 118 148 176 148" stroke="currentColor"/>
+  </g>
+  <circle cx="44" cy="90" r="16" fill="currentColor"/><circle cx="44" cy="90" r="6" fill="#FF993F"/>
+  <circle cx="190" cy="34" r="14" fill="#FF993F"/>
+  <circle cx="190" cy="72" r="14" fill="#F9BC8A"/>
+  <circle cx="190" cy="110" r="14" fill="#F9F6F1" stroke="#88888B" stroke-width="4"/>
+  <circle cx="190" cy="148" r="14" fill="currentColor"/>
+</symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-bars" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 17v-5M12 17V7M17 17v-8"/></g></symbol><symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></g></symbol><symbol id="i-candles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v18M16 6v14"/><rect x="5.5" y="7" width="5" height="9" rx="1"/><rect x="13.5" y="9" width="5" height="6" rx="1"/></g></symbol><symbol id="i-chart-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 8l4 5 4-3 6 8"/></g></symbol><symbol id="i-chart-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.4l2.6 2.6 5.4-5.8"/></g></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6v3H9zM7 5H5.5A1.5 1.5 0 0 0 4 6.5v13A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 18.5 5H17M8 12h8M8 16h5"/></g></symbol><symbol id="i-external" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></g></symbol><symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3v2.2a4 4 0 0 0 1.7 3.3L12 10l2.3-1.5A4 4 0 0 0 16 5.2V3M8 21v-2.2a4 4 0 0 1 1.7-3.3L12 14l2.3 1.5a4 4 0 0 1 1.7 3.3V21"/></g></symbol><symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5M3.5 16.5l8.5 4.5 8.5-4.5"/></g></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></g></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></g></symbol><symbol id="i-print" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8.5V3.5h10v5M7 17.5H5.5A2 2 0 0 1 3.5 15.5v-5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H17"/><path d="M7 14h10v6.5H7zM17 11.5h.01"/></g></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 16.2L16.2 3.8l4 4L7.8 20.2zM7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></g></symbol><symbol id="i-scale" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M4.5 7h15M7 7l-2.8 6h5.6zM17 7l-2.8 6h5.6z"/></g></symbol><symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.6 12l2.4 2.4 4.4-4.8"/></g></symbol><symbol id="i-signal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8M8.5 21h7M8.7 9.2a4.6 4.6 0 0 1 6.6 0M6.2 6.7a8.2 8.2 0 0 1 11.6 0"/><circle cx="12" cy="12" r="1.1"/></g></symbol><symbol id="i-stop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M7.5 12h9"/></g></symbol><symbol id="i-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></g></symbol><symbol id="i-table" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11M15 9v11"/></g></symbol><symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></g></symbol><symbol id="i-wave" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14c2.5 0 2.5-6 5-6s2.5 8 5 8 2.5-10 5-10 2.5 4 5 4"/></g></symbol></svg>
+<div class="pv-ribbon"><b>preview</b>review copy of the hub. the practice button is new; other links open the live hub.</div>
+<header class="nav"><div class="wrap">
+  <a class="back" href="/"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>the hub</a>
+  <a class="brand" href="/" aria-label="demystified, the hub"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20168.473%2042.639%22%20width%3D%22168.473%22%20height%3D%2242.639%22%20fill%3D%22currentColor%22%3E%3Ctitle%3Edemystified%20logomark-dots%3C/title%3E%3Cpath%20d%3D%22M21.172%2038.513C29.883%2038.513%2036.878%2032.375%2038.245%2024.308L78.126%2024.308C79.466%2032.402%2086.461%2038.513%2094.93%2038.513C103.4%2038.513%20110.636%2032.375%20112.003%2024.308L130.201%2024.308C131.541%2032.402%20138.536%2038.513%20147.006%2038.513C156.735%2038.513%20164.346%2030.901%20164.346%2021.44C164.346%2011.979%20156.735%204.126%20147.006%204.126C138.59%204.126%20131.648%2010.157%20130.228%2018.331L111.976%2018.331C110.556%2010.157%20103.587%204.126%2094.93%204.126C86.273%204.126%2079.573%2010.157%2078.152%2018.331L38.218%2018.331C36.798%2010.157%2029.829%204.126%2021.172%204.126C11.738%204.126%204.126%2011.738%204.126%2021.44C4.126%2031.142%2011.738%2038.513%2021.172%2038.513Z%22/%3E%3C/svg%3E" alt=""><b>demystified</b></a>
+</div></header>
+
+<section class="mhero"><div class="wrap">
+  <div>
+    <span class="crumb"><span class="sw"></span>options 101 · <b>module 06</b></span>
+    <h1>trade management</h1>
+    <p class="anchor">from fill to exit.</p>
+    <div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>3 management paths</span><span><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>19 core concepts</span><a class="practice" href="/practice/trade-management/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M5 7V4M12 20v-4M12 13V6M19 20v-7M19 10V4"/><rect x="3" y="7" width="4" height="3" rx="1" fill="currentColor"/><rect x="10" y="13" width="4" height="3" rx="1" fill="currentColor"/><rect x="17" y="10" width="4" height="3" rx="1" fill="currentColor"/></svg>practice</a><a class="pdf" href="https://the-hub-sable.vercel.app/options-101/trade-management/options-101-trade-management.pdf" download="options-101-trade-management.pdf"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>printable version</a></div>
+  </div>
+  <div class="cover light"><svg aria-hidden="true"><use href="#art-manage"/></svg><span class="num">06</span></div>
+</div></section>
+
+<nav class="steps" aria-label="module sections"><div class="wrap" role="tablist" style="--n:5"><button class="step" role="tab" type="button" aria-selected="true" aria-controls="process"><span class="dot"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span>the process</button><button class="step" role="tab" type="button" aria-selected="false" aria-controls="winner"><span class="dot"><svg class="ic" aria-hidden="true"><use href="#i-chart-up"/></svg></span>manage a winner</button><button class="step" role="tab" type="button" aria-selected="false" aria-controls="loser"><span class="dot"><svg class="ic" aria-hidden="true"><use href="#i-chart-down"/></svg></span>manage a loser</button><button class="step" role="tab" type="button" aria-selected="false" aria-controls="stay"><span class="dot"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg></span>stay with the trade</button><button class="step" role="tab" type="button" aria-selected="false" aria-controls="execute"><span class="dot"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg></span>execute &amp; evaluate</button></div></nav>
+
+<main><div class="wrap" id="content">
+<section class="panel" id="process">
+<section class="q"><div><span class="lbl">the question</span><h2>What is price doing relative to my plan?</h2><div class="choices" aria-label="decision"><span class="go">winner</span><span class="">loser</span><span class="">hold</span></div></div><div class="act"><span class="lbl">the action</span><p>The decisions were made in <a class="ilink" href="/options-101/trade-planning/">Module 5</a>. Your job now is to observe price, identify which predefined condition is occurring, and manage the position according to your plan. Then record what happened.</p></div></section><div class="sec"><h3>start here every time you open the chart</h3><p>Three conditions. Three paths. Pick the one that matches what price is actually doing.</p></div><div class="paths"><button type="button" class="pathcard bull" data-go="1"><span class="ico-t"><svg class="ic" aria-hidden="true"><use href="#i-chart-up"/></svg></span><span class="pc-k">Price moved in your favor</span><b>manage a winner</b><span class="pc-q">“Has a profit‑management condition from my plan occurred?”</span><span class="pc-go">open path <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></button><button type="button" class="pathcard bear" data-go="2"><span class="ico-t"><svg class="ic" aria-hidden="true"><use href="#i-chart-down"/></svg></span><span class="pc-k">Price moved against you</span><b>manage a loser</b><span class="pc-q">“Has my predefined invalidation condition occurred?”</span><span class="pc-go">open path <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></button><button type="button" class="pathcard cool" data-go="3"><span class="ico-t"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg></span><span class="pc-k">Neither condition has occurred</span><b>stay with the trade</b><span class="pc-q">“Is there anything in my plan that tells me to act right now?”</span><span class="pc-go">open path <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></span></button></div><div class="item prin"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span><div><h4>why this module works like a field guide</h4><p>You will not move through these paths once, in order. You will come back to whichever one matches the trade in front of you, sometimes several times in a single position. A swing trade might sit in Stay With the Trade for a week, jump to Manage a Winner for a scale‑out, then return to Stay. That is normal. The tabs are places to stand, not steps to finish.</p></div></div><div class="grp"><div class="sec"><h3>the process underneath every path</h3><p>Five habits that make trade management repeatable. Tap each to expand.</p></div><details class="acc prin" name="acc-process"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span><span class="acc-t">plan vs. live price<small>The only comparison that matters once you are in the trade.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Trade management is the act of holding your Module 5 plan next to the live chart and asking one question: which of my predefined conditions is happening right now?</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Without the plan, every candle becomes a new decision. With it, price movement is just information that maps to a response you already chose.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A pilot flying a route does not decide where to go each time the wind shifts. The flight plan is filed before takeoff. In the air, the job is to compare position to plan and make the corrections the plan already allows for.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Manage the live trade against the written plan. Ask: what is price doing relative to the conditions I defined before entry?</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan says to take profit if the stock reaches $54 and exit if it closes below $48.50. The stock is now $51.20. Neither condition has occurred, so there is nothing to execute. Continue managing the trade according to the plan.</p></div></div></div></div></details><details class="acc bull" name="acc-process"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-signal"/></svg></span><span class="acc-t">hold / exit conditions<small>Sort the live trade into one of three management paths.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Before entry, your plan defined the conditions that would cause you to manage a winner or exit a loser. If neither condition has occurred, you hold. That gives every live trade one of three management paths: Winner, Loser, or Hold.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Without predefined conditions, every price move can feel like a new decision. Sorting the trade into one of three management paths keeps you responding to the plan instead of reacting to every candle.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A thermostat has a target and a tolerance. Above the range, the AC turns on. Below, the heat turns on. Inside the range, it does nothing, and it is not confused about doing nothing.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Identify which management path applies before you act: Winner, Loser, or Hold. If no predefined condition has occurred, there is nothing to execute.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan says to take partial profit if the stock reaches $54 and exit if it closes below $48.50. The stock is at $51.80. Neither condition has occurred, so you hold. Later, the stock reaches $54. A profit‑management condition has now occurred, so you move to Manage a Winner.</p></div></div></div></div></details><details class="acc cool" name="acc-process"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></span><span class="acc-t">consistent execution<small>Do the same thing every time, so the results can teach you something.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Consistency means responding to the same condition the same way, trade after trade—even when a particular trade tempts you to do otherwise.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>A single trade can win for the wrong reason or lose for the right one. Only a consistent process produces results you can meaningfully evaluate. Inconsistent execution makes every result harder to interpret.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A recipe tested with a different oven temperature every time never tells you whether the recipe works. Hold the temperature steady, and the results start to mean something.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Execute the management conditions in your plan consistently from trade to trade. Don't change the rule because of what happened on the last trade.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan says to exit when the stock closes below your invalidation level. On one trade, that condition occurs—but you decide to wait another day. The stock recovers. You made money, but you did not follow the process. Record the deviation rather than treating the outcome as evidence that waiting works.</p></div></div></div></div></details><details class="acc soft" name="acc-process"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span class="acc-t">trade journaling<small>A record turns individual trades into usable data.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>The Trade Journal records what happened in the trade and gives you space to capture useful information about how you managed it: your plan, execution, result, and observations. That record connects what happened in this trade to what you can learn from it.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>A journal gives you a record of what actually happened so you can review your trading process over time rather than relying on memory.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A fitness log. Nobody remembers what they lifted six weeks ago, but the log does. Over time, that record makes patterns visible.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Record the trade in your Trade Journal, including the result and the information you'll need to evaluate your management process later.</p></div><div class="note bull"><span class="note-k">example</span><p>Your target was not reached, but you exited early when price pulled back because you were nervous about giving back profit. Record the exit and note why you made it. Later, you can evaluate not only the result, but whether you followed your plan.</p></div></div></div><a class="btn" href="https://the-hub-sable.vercel.app/tools/trading-journal/">open dominique's trading journal <svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a></div></details><details class="acc gold" name="acc-process"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg></span><span class="acc-t">data before adjustment<small>Look for patterns before you change the process.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Your Trade Journal gives you a body of trades you can review for patterns. Instead of changing your process because of one outcome, look across multiple comparable trades to see what repeatedly happens.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>One trade can make a good process look bad—or a poor decision look brilliant. A body of consistently managed, journaled trades gives you better evidence for deciding whether something in your process needs to change.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>Testing a recipe once and deciding it needs less flour. Maybe it does—or maybe your oven was too hot. Repeat the process consistently first, then look for the pattern.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Before changing your trade‑management process, review a body of comparable, journaled trades and identify the pattern you're trying to improve.</p></div><div class="note bull"><span class="note-k">example</span><p>One trade would have made more money if you had held longer. That's one outcome—not a reason to change your process. After reviewing a series of comparable trades, you notice that your planned exits repeatedly cut profitable moves short. Now you have a pattern worth investigating.</p></div></div></div></div></details></div><section class="res"><span class="lbl">companion resources</span><div class="res-list"><a class="res-i" href="https://the-hub-sable.vercel.app/options-101/trade-planning/planner/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>trade planner<span class="rtag tool">tool</span></b><small>The plan you wrote before entry. Every decision in this module points back to it.</small></span></a><a class="res-i" href="/options-101/technical-analysis/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-candles"/></svg></span><span><b>technical analysis<span class="rtag module">module</span></b><small>Module: the live chart. Trend, levels, and structure you are observing against the plan.</small></span></a><a class="res-i" href="https://the-hub-sable.vercel.app/tools/trading-journal/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>trading journal<span class="rtag tool">tool</span></b><small>Dominique's journal, shared with the community. Where the result gets recorded.</small></span></a><a class="res-i" href="/options-101/trade-planning/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span><span><b>trade planning<span class="rtag module">module</span></b><small>Module 5: how the plan was built. Revisit it if your plan is missing a condition.</small></span></a><a class="res-i" href="/options-101/options-chain/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg></span><span><b>the options chain<span class="rtag module">module</span></b><small>Module: contract mechanics. Reference it, do not relearn it here.</small></span></a><div class="res-i soon"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><span><b>risk management<span class="rtag module">module</span><em>coming soon</em></b><small>Module: position sizing and max loss. Coming soon.</small></span></div></div></section><button class="next" type="button" data-go="1"><span><small>next</small>manage a winner</span><i aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></i></button>
+</section>
+<section class="panel" id="winner" hidden>
+<section class="q"><div><span class="lbl">the question</span><h2>Price is moving my way. Has a profit‑management condition from my plan occurred?</h2><div class="choices" aria-label="decision"><span class="go">yes → execute it</span><span class="">not yet → hold</span></div></div><div class="act"><span class="lbl">the action</span><p>Look at the planner, not the P/L. If a predefined profit‑management condition has occurred, execute the planned response. If not, hold and continue managing according to plan.</p></div></section><div class="item bull"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><div><h4>there is no single correct way to manage a winner</h4><p>These four mechanisms are tools, not a ranking. A scalper and a LEAP holder will not manage a winner the same way, and neither of them is wrong. What matters is understanding how each mechanism works, choosing an approach as part of your trade plan, and executing it consistently enough to evaluate the results.</p><p>If the profit‑management condition defined in your plan has not occurred, there is nothing to execute yet. Continue managing the position according to the plan.</p></div></div><div class="grp"><div class="sec"><h3>profit‑management mechanisms</h3><p>Four mechanisms for managing favorable price movement. Each defines a condition and a planned response. Tap to expand.</p></div><details class="acc bull" name="acc-winner"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span><span class="acc-t">profit targets<small>A predefined condition for taking profit on some or all of the position.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>A profit target is a predefined condition at which the plan calls for exiting some or all of the position. The condition might be based on stock price, chart structure, contract value, or another defined measure.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>A profit target defines in advance what favorable movement you are trying to capture and what you will do when it occurs. Instead of deciding what is “enough” while the trade is moving, you execute the response already written in your plan.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A road trip with a destination typed into the map. You might stop early for a reason, but you always know exactly where the drive was supposed to end.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Define the target condition and response before entry and write them on the planner. When the condition occurs, execute the planned response.</p></div><div class="note bull"><span class="note-k">example</span><p>You buy a call while the stock is at $50. Your plan says: if the stock reaches $54 resistance, exit the position. The stock reaches $54. The profit‑management condition has occurred, so you execute the planned exit.</p></div></div></div><div class="look"><div class="cols"><div class="col bull"><b>working as designed</b><ul><li>Target condition is clearly defined before entry</li><li>Target is based on the trade plan, not a desired dollar gain</li><li>The planned response is clear: how much of the position to exit</li></ul></div><div class="col bear"><b>warning signs</b><ul><li>Target is simply “as much as I can get”</li><li>Target is moved because price gets close to it</li><li>Target is chosen after entry because the trade starts working</li></ul></div></div></div></div></details><details class="acc bull" name="acc-winner"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><span class="acc-t">scaling out<small>Exit part of the position at one level and let the rest keep working.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Scaling out means closing a part of a position when a predefined condition occurs, then continuing to manage the remaining position according to the plan.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Scaling out allows a trader to realize gains on part of a position while keeping the remainder open for additional movement. Both the partial exit and the management of the remaining position are planned in advance.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>Harvesting a garden in stages. Pick what is ripe today, leave the rest on the vine to grow. You eat well now and still have a crop coming.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Define before entry how much of the position you will exit, the condition that triggers the partial exit, and how you will manage what remains. Scale out because the planned condition occurred, not because the open profit changed how you feel.</p></div><div class="note bull"><span class="note-k">example</span><p>You buy four call contracts. Your plan says: when the stock reaches the first target, exit two contracts and manage the remaining two using your trailing condition. The stock reaches the first target. You exit two contracts and continue managing the other two according to plan.</p></div></div></div><div class="look"><div class="cols"><div class="col bull"><b>working as designed</b><ul><li>Position can be divided into the planned portions</li><li>Partial‑exit condition and amount are defined before entry</li><li>The remaining position has its own management condition</li></ul></div><div class="col bear"><b>warning signs</b><ul><li>Exiting part of the position simply because you feel nervous</li><li>No predefined condition for the partial exit</li><li>No plan for managing the remaining position</li></ul></div></div></div></div></details><details class="acc bull" name="acc-winner"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span><span class="acc-t">trailing mechanisms<small>An exit condition that adjusts as favorable price movement develops.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>A trailing mechanism is an exit condition that adjusts as price moves favorably. Rather than using one fixed profit target, the plan defines what the exit condition will follow and what will trigger the exit. Examples include a fixed distance from the high, a moving average, or the prior candle's low on the planned timeframe.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>A trailing mechanism allows the exit condition to adjust with favorable price movement rather than requiring a fixed profit target. The position remains open until the predefined trailing condition occurs.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A dog on a retractable leash. It can run as far as it wants in the open field, but the moment it turns back toward you past a certain point, the leash locks.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Define the trailing method, exit condition, and timeframe before entry. Adjust the trailing condition only as described by the plan; do not loosen it to keep the trade open.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan says: after the stock begins moving favorably, manage the position using the prior daily candle's low. Each day that price advances, the reference level updates. When the stock closes below the prior day's low, the trailing condition has occurred and you execute the planned exit.</p></div></div></div><div class="look"><div class="cols"><div class="col bull"><b>working as designed</b><ul><li>Trailing method and timeframe are defined before entry</li><li>The trail adjusts according to predefined rule</li><li>Exit occurs when the predefined trailing condition is met</li></ul></div><div class="col bear"><b>warning signs</b><ul><li>Trail is tightened simply because you are afraid of giving back profit</li><li>Trail is loosened to keep the trade open</li><li>You switch to a different timeframe after entry to avoid the exit</li></ul></div></div></div></div></details><details class="acc bull" name="acc-winner"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg></span><span class="acc-t">price structure and trendlines<small>Use predefined chart structure to determine whether favorable movement remains intact.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Structure‑based management uses predefined chart features—such as higher lows, trendlines, or prior resistance turned support—to manage an open position. The plan identifies the structure to observe and the change in that structure that will trigger a response.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Price structure provides an observable reference for managing favorable movement without requiring a fixed profit target. The decision remains tied to the chart condition defined in the plan rather than to the size of the open gain.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>Climbing a staircase in the dark. As long as each step is where you expect it, you keep going. The moment your foot finds no step, you stop.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Define before entry the chart structure you will use to manage the position, what change in that structure will trigger a response, and the timeframe on which you will evaluate it. Then compare the live chart with that predefined condition.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan says to remain in the trade while the stock continues making higher lows on the daily chart and to exit if price closes below the most recent confirmed higher low. Price continues making higher lows, so you hold. Later, a daily candle closes below the most recent confirmed higher low. The condition has occurred, so you execute the planned exit.</p></div></div></div><div class="look"><div class="cols"><div class="col bull"><b>working as designed</b><ul><li>The structure being monitored is defined in the plan</li><li>Structure is evaluated on the planned timeframe</li><li>The response to a break in structure is defined in advance</li></ul></div><div class="col bear"><b>warning signs</b><ul><li>You change which chart feature matters after entry</li><li>You redraw a level so the trade still “works”</li><li>You switch timeframes to avoid acting on the planned condition</li></ul></div></div></div></div></details></div><div class="card"><div class="card"><h4 class="sub"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg>understanding the mechanisms</h4><p>Each manages favorable movement differently. Compare what each does and what must be defined in your plan.</p></div><div class="grp"><div class="tbl"><table><thead><tr><th>Mechanism</th><th>What it does</th><th>Define in your plan</th></tr></thead><tbody><tr><td>Profit target</td><td>Exits some or all when a predefined condition occurs</td><td>Target condition + response</td></tr><tr><td>Scaling out</td><td>Exits portions of the position as predefined conditions occur</td><td>Position split + condition and response for each portion</td></tr><tr><td>Trailing mechanism</td><td>Adjusts the exit condition as price moves favorably</td><td>Trailing method + exit condition + timeframe</td></tr><tr><td>Price structure</td><td>Manages the position using predefined chart structure</td><td>Structure to observe + condition that triggers a response + timeframe</td></tr></tbody></table></div></div></div><div class="pswitch"><span class="lbl">condition changed? switch paths</span><div class="jumps"><button type="button" class="jump bear" data-go="2"><svg class="ic" aria-hidden="true"><use href="#i-chart-down"/></svg>manage a loser</button><button type="button" class="jump cool" data-go="3"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg>stay with the trade</button><button type="button" class="jump prin" data-go="4"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>execute &amp; evaluate</button></div></div><section class="res"><span class="lbl">companion resources</span><div class="res-list"><a class="res-i" href="https://the-hub-sable.vercel.app/options-101/trade-planning/planner/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>trade planner<span class="rtag tool">tool</span></b><small>The plan you wrote before entry. Every decision in this module points back to it.</small></span></a><a class="res-i" href="/options-101/technical-analysis/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-candles"/></svg></span><span><b>technical analysis<span class="rtag module">module</span></b><small>Module: the live chart. Trend, levels, and structure you are observing against the plan.</small></span></a><a class="res-i" href="https://the-hub-sable.vercel.app/tools/trading-journal/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>trading journal<span class="rtag tool">tool</span></b><small>Dominique's journal, shared with the community. Where the result gets recorded.</small></span></a></div></section><button class="next" type="button" data-go="2"><span><small>next</small>manage a loser</span><i aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></i></button>
+</section>
+<section class="panel" id="loser" hidden>
+<section class="q"><div><span class="lbl">the question</span><h2>Price is moving against me. Has my predefined invalidation condition occurred?</h2><div class="choices" aria-label="decision"><span class="go">yes → exit the trade</span><span class="">no → hold</span></div></div><div class="act"><span class="lbl">the action</span><p>Check the chart against the invalidation condition written on your planner, on the timeframe your plan specifies. If the condition has occurred, execute the planned exit. If it has not, continue managing according to plan. Being red is not an invalidation condition.</p></div></section><div class="ask"><span class="lbl">ask yourself</span><blockquote>“Has the invalidation condition in my plan occurred?”</blockquote><div class="yn"><div class="no"><span class="k">no</span><p><b>no</b>The invalidation condition has not occurred. Continue managing according to plan. Go to Stay With the Trade.</p></div><div class="yes"><span class="k"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><p><b>yes</b>The invalidation condition has occurred. Execute the exit defined in your plan. Then log it, including whether you honored the plan.</p></div></div></div><div class="grp"><div class="sec"><h3>from adverse movement to invalidation</h3><p>How to distinguish ordinary movement from a predefined exit condition—and what to do when it occurs. Tap to expand.</p></div><details class="acc bear" name="acc-loser"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-wave"/></svg></span><span class="acc-t">normal adverse movement<small>Price can move against your position without invalidating the trade.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Adverse movement is price moving against your position without triggering the invalidation condition defined in your plan. Pullbacks, countertrend candles, and consolidation can all occur without triggering that condition. Adverse movement alone is not an exit signal.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>If every move against you becomes a reason to exit, your live P/L starts managing the trade instead of your plan. A predefined invalidation condition gives you something objective to compare against while the position is live.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>Turbulence on a flight. It can be uncomfortable without changing the destination. The flight continues unless something occurs that calls for a different response.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>If your predefined invalidation condition has not occurred, continue managing according to plan. Evaluate the trade on the timeframe your plan specifies—not according to the color of the candle or your P/L.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan says to exit if the stock closes below $48.50 on the daily chart. During the trade, price falls to $49.20. The stock is moving against you, but the invalidation condition has not occurred. Continue managing according to plan.</p></div></div></div></div></details><details class="acc bear" name="acc-loser"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></span><span class="acc-t">compare price to the plan<small>Your live P/L doesn't determine whether the trade is valid. Your predefined condition does.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Before entry, your trade thesis was translated into a specific invalidation condition in your plan. While the position is live, compare what price is doing with that condition rather than rebuilding the analysis.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Re‑analyzing the trade every time price moves against you creates new decisions under pressure. The plan gives you a consistent standard: either the invalidation condition has occurred or it has not.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A measuring line marked before the game begins. You don't redraw the line because you dislike what the measurement shows. You compare what happened with the standard you already set.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Do not invent a new test while the trade is live. Return to the invalidation condition defined before entry and evaluate it on the planned timeframe.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan says the trade is invalidated by a daily close below $49 support. Price trades below $49 during the day but closes at $49.40. The predefined condition has not occurred. Continue managing according to plan.</p></div></div></div></div></details><details class="acc bear" name="acc-loser"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg></span><span class="acc-t">predefined invalidation<small>The condition that tells you the original trade thesis is no longer intact.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Invalidation is the specific price/chart condition defined before entry that tells you the original trade thesis is no longer intact. The condition and timeframe come from the setup and are recorded in the trade plan.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Defining invalidation before entry separates analysis from execution. Instead of deciding what a losing trade means while money and emotion are involved, you have already defined the chart condition that requires action.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A fire escape plan made before the alarm goes off. You decide how to get out while you can think clearly—not once the room is filling with smoke.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Define the invalidation condition before entry and manage the trade against it on the planned timeframe. Do not move the condition farther away simply to keep a losing trade alive.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan says to exit if the stock closes below $48.50 on the daily chart. The stock closes at $48.30. The invalidation condition has occurred. Execute the planned exit.</p></div></div></div></div></details><details class="acc bear" name="acc-loser"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></span><span class="acc-t">honor the exit<small>When the invalidation condition occurs, the decision has already been made. Your job is to execute it.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Honoring the exit means executing the response defined in your plan when the invalidation condition actually occurs—without changing the condition because you dislike the outcome.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Consistent execution is what makes your results useful. If you honor invalidation on some trades and override it on others, you cannot tell whether the rule itself works.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A decision made in advance and put on the calendar. When the time comes, you don't reopen the decision—you carry it out.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>When the predefined invalidation condition occurs, execute the planned response. Do not change the timeframe, move the invalidation farther away, or add a new reason to remain in the trade.</p></div><div class="note bull"><span class="note-k">example</span><p>Your invalidation condition is a daily close below $48.50. The daily candle closes at $48.30. You feel the urge to check the weekly chart, where the trade still “looks fine.” But your plan was built on the daily timeframe. The condition has occurred, so you execute the planned exit.</p></div></div></div></div></details><details class="acc bear" name="acc-loser"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span class="acc-t">log the outcome<small>Record what happened so the trade can become part of your evidence.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Logging a loser means recording the trade, the planned invalidation condition, where you exited, and whether you followed the plan. Include any observation that may help you evaluate your process later.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>A losing trade can tell you something about both your plan and your execution. Was the invalidation condition appropriate? Did you follow it as written? A journal preserves the information you will need to look for patterns across a sample of trades.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A lab notebook. One result does not prove much by itself. Record it accurately, and over time the results can reveal a pattern.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Record what was planned, what occurred, what you did, and the result. Evaluate the trade as part of a larger sample rather than rewriting the process because of one loss.</p></div><div class="note bull"><span class="note-k">example</span><p>Plan: exit on a daily close below $48.50. Result: condition occurred; exited according to plan. In your journal, record the exit, the result, and that you followed the planned response. That record can later be reviewed alongside comparable trades.</p></div></div></div></div></details></div><div class="grp"><div class="sec"><h3>still valid, or invalidated?</h3><p>A quick reference for evaluating a trade that is moving against you.</p></div><div class="look"><div class="cols"><div class="col bull"><b>invalidation condition has not occurred — hold</b><ul><li>Check the condition written in your plan.</li><li>Check it on the planned timeframe.</li><li>If the condition has not occurred, continue managing according to plan.</li><li>Do not let your P/L create a new exit condition.</li></ul></div><div class="col bear"><b>invalidation condition has occurred — exit</b><ul><li>The predefined condition has occurred on the planned timeframe.</li><li>Execute the response written in your plan.</li><li>Do not change the timeframe or move the condition farther away.</li><li>Record what happened in your Trade Journal.</li></ul></div></div></div></div><div class="item gold"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><div><h4>a note on size</h4><p>How much a single loser is allowed to cost you is a position‑sizing decision, and it belongs in the Risk Management module (coming soon). This module assumes that decision was already made in Module 5. If normal adverse movement feels difficult to tolerate within the planned risk, position size is one factor to review as part of your risk‑management process.</p></div></div><div class="pswitch"><span class="lbl">condition changed? switch paths</span><div class="jumps"><button type="button" class="jump bull" data-go="1"><svg class="ic" aria-hidden="true"><use href="#i-chart-up"/></svg>manage a winner</button><button type="button" class="jump cool" data-go="3"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg>stay with the trade</button><button type="button" class="jump prin" data-go="4"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>execute &amp; evaluate</button></div></div><section class="res"><span class="lbl">companion resources</span><div class="res-list"><a class="res-i" href="https://the-hub-sable.vercel.app/options-101/trade-planning/planner/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>trade planner<span class="rtag tool">tool</span></b><small>The plan you wrote before entry. Every decision in this module points back to it.</small></span></a><a class="res-i" href="/options-101/technical-analysis/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-candles"/></svg></span><span><b>technical analysis<span class="rtag module">module</span></b><small>Module: the live chart. Trend, levels, and structure you are observing against the plan.</small></span></a><a class="res-i" href="https://the-hub-sable.vercel.app/tools/trading-journal/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>trading journal<span class="rtag tool">tool</span></b><small>Dominique's journal, shared with the community. Where the result gets recorded.</small></span></a><div class="res-i soon"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><span><b>risk management<span class="rtag module">module</span><em>coming soon</em></b><small>Module: position sizing and max loss. Coming soon.</small></span></div></div></section><button class="next" type="button" data-go="3"><span><small>next</small>stay with the trade</span><i aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></i></button>
+</section>
+<section class="panel" id="stay" hidden>
+<section class="q"><div><span class="lbl">the question</span><h2>Neither the profit‑management condition nor the invalidation condition has occurred. What do I do?</h2><div class="choices" aria-label="decision"><span class="go">nothing</span><span class="">something</span></div></div><div class="act"><span class="lbl">the action</span><p>Managing a position does not mean acting on it. If no written condition has occurred, your job is to keep observing the trade against the plan on the planned timeframe. The plan is still in force. Let it work.</p></div></section><div class="grid c3"><div class="tile"><span class="nbadge">1</span><h4 class="sub">open the chart</h4><p>Check the chart on the timeframe defined in your plan—not whenever you feel the urge to look.</p></div><div class="tile"><span class="nbadge">2</span><h4 class="sub">compare to the plan</h4><p>Profit‑management condition occurred? Invalidation condition occurred? Compare the chart with the conditions in your plan.</p></div><div class="tile"><span class="nbadge">3</span><h4 class="sub">close the platform</h4><p>If every answer is no, the check is over. There is nothing to do until the next one.</p></div></div><div class="sec"><h3>holding well</h3><p>Five practices for managing a trade when no action is required. Tap to expand.</p></div><details class="acc cool" name="acc-stay"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-scale"/></svg></span><span class="acc-t">no condition triggered<small>Most of the life of a trade is spent here. Learn to let the plan work.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>The hold state is any moment when neither the profit‑management condition nor the invalidation condition has occurred.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Acting when no condition has occurred introduces a decision the plan never asked you to make. Holding preserves the process you defined before the trade began.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A slow cooker. Six hours of nothing happening is the recipe working. Lifting the lid to check does not speed it up. It only lets the heat out.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>If you cannot point to a written condition that has occurred, your action is no action. Close the chart and come back at the next scheduled check.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan calls for taking profit at a $2.60 contract price and exiting on a daily close below $48.50 in the stock. The contract is at $1.20 and the stock closes at $50.30. Neither condition has occurred. No action. Check again at the next planned time.</p></div></div></div></div></details><details class="acc cool" name="acc-stay"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></span><span class="acc-t">observe, don't interfere<small>Watching the trade and touching the trade are two different jobs.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Observing means checking price against the plan on the schedule your timeframe dictates. Interfering means taking action that was not called for by the plan because of what you saw during the check.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Each time you interfere, you replace a decision made before entry with a new decision made while money and emotion are involved. The plan keeps the standard consistent.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A lifeguard watches every swimmer and gets in the water only when someone is actually in trouble. Jumping in every time a swimmer ducks under would be exhausting and useless.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Check the trade according to the timeframe and management schedule defined in your plan. Between planned checks, leave the trade alone.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan is built on daily candles. You check once after the close at 4 pm. Midday the stock drops $0.80 and you never see it, because you were not looking. By the close it has recovered. You held through a move that might have shaken you out at 1 pm.</p></div></div></div></div></details><details class="acc cool" name="acc-stay"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-idea"/></svg></span><span class="acc-t">chart vs. emotion<small>Learn to tell whether the signal came from the screen or from your stomach.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>An emotional signal is an urge to act that cannot be traced to a written condition. A chart signal is a condition from the plan that has visibly occurred. They feel identical from the inside, which is the whole problem.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Fear says exit a winner too early. Hope says hold a loser too long. Boredom says add to a position that does not need it. None of those are on your planner, and all of them feel urgent.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>Hunger versus a craving. Both feel like a need to eat. Only one of them is your body actually asking for food. The trick is pausing long enough to tell which one is talking.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Before any action, name the condition from the planner that justifies it. If you cannot point to a written condition that has occurred, you do not have a signal to act. Do nothing.</p></div><div class="note bull"><span class="note-k">example</span><p>Contract up from $1.30 to $1.75. You want to exit. Which condition occurred? Target is $2.60, no. Trail triggered? No. The sentence is 'I feel like it might come back down.' Emotion. Hold.</p></div></div></div></div></details><details class="acc cool" name="acc-stay"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="acc-t">maintain the plan<small>The plan can adapt only in ways you defined before entry.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Maintaining the plan means keeping the written conditions in force while the trade is live. If the plan includes rules for adjusting a target, trail, protective exit, or other management condition as the trade develops, follow those rules as written.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>A plan that changes under pressure stops being a consistent decision framework. Predefined adjustments are management; improvised adjustments are new decisions.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>A recipe that says “reduce heat after boiling.” Changing the heat because the recipe told you to is following the recipe. Changing the ingredients halfway through because you're nervous about dinner is improvising.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Do not change a condition simply because you dislike what the trade is doing. Only make an adjustment the plan already allows, when its predefined trigger occurs.</p></div><div class="note bull"><span class="note-k">example</span><p>Your plan says to raise invalidation beneath each confirmed higher low. A new higher low forms at $50.60, so you raise invalidation accordingly. Later price approaches $50.60 and you want to move it back to $48.50 “for room.” The first change followed the plan; the second rewrote it.</p></div></div></div></div></details><details class="acc cool" name="acc-stay"><summary><span class="acc-ico"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg></span><span class="acc-t">patience and discipline<small>These are not personality traits. They are the result of having a plan you trust.</small></span><span class="acc-i" aria-hidden="true"></span></summary><div class="acc-b"><div class="concept"><div><div class="note "><span class="note-k">what it is</span><p>Patience is the ability to sit in the hold state without acting. Discipline is executing the plan when a condition does occur, even when you would rather not. Both come from a written plan, not from willpower.</p></div><div class="note prin"><span class="note-k">why it matters</span><p>Willpower runs out. A plan does not. If staying with a trade feels like a constant fight, that is useful information to review after the trade—not a reason to rewrite this one while it is live.</p></div><div class="note  ital"><span class="note-k">think of it like</span><p>Waiting for a kettle to boil. You probably wouldn't stand over it straining with willpower. You know how long it takes, so you do something else and come back when it whistles.</p></div></div><div><div class="rule in"><span class="lbl">the rule</span><p>Decide before entry how and when the trade will be evaluated. Between those evaluations, let the plan work. If holding consistently feels difficult, record that observation and use it when reviewing the trade.</p></div><div class="note bull"><span class="note-k">example</span><p>Plan: swing trade, check daily after close. Day two you check at 10 am, noon, and 2 pm anyway. Each check produces an urge to do something. Note it in the journal: 'Checked off‑schedule three times, felt like exiting each time.' Log the behavior. Nothing about those off‑schedule checks changed the conditions of this trade.</p></div></div></div></div></details><div class="card"><div class="card"><h4 class="sub"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg>the urge, the chart, and the plan</h4><p>Common hold‑state urges and what to do with them.</p></div><div class="grp"><div class="tbl"><table><thead><tr><th>What you feel</th><th>What the chart says</th><th>What you do</th></tr></thead><tbody><tr><td>"It's up, I should lock it in"</td><td>Target not hit, trail not triggered</td><td>Hold. Journal the urge.</td></tr><tr><td>"It's down, I should get out"</td><td>Above invalidation, thesis intact</td><td>Hold. Check again at the next scheduled close.</td></tr><tr><td>"It's flat, I should add"</td><td>No condition in the plan says add</td><td>Hold. Adding is a new trade with a new plan.</td></tr><tr><td>"I should tighten my stop"</td><td>A new higher low has formed</td><td>Check the plan. Adjust only if your management rule calls for it.</td></tr><tr><td>"I should give it more room"</td><td>Price is near invalidation</td><td>Follow the condition already defined in the plan. Do not change it simply to avoid an exit.</td></tr><tr><td>"Let me check a faster chart"</td><td>Plan was built on the daily</td><td>Stay on the planned timeframe. The faster chart is not part of this trade's decision framework.</td></tr></tbody></table></div></div></div><div class="pswitch"><span class="lbl">condition changed? switch paths</span><div class="jumps"><button type="button" class="jump bull" data-go="1"><svg class="ic" aria-hidden="true"><use href="#i-chart-up"/></svg>manage a winner</button><button type="button" class="jump bear" data-go="2"><svg class="ic" aria-hidden="true"><use href="#i-chart-down"/></svg>manage a loser</button><button type="button" class="jump prin" data-go="4"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>execute &amp; evaluate</button></div></div><section class="res"><span class="lbl">companion resources</span><div class="res-list"><a class="res-i" href="https://the-hub-sable.vercel.app/options-101/trade-planning/planner/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>trade planner<span class="rtag tool">tool</span></b><small>The plan you wrote before entry. Every decision in this module points back to it.</small></span></a><a class="res-i" href="/options-101/technical-analysis/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-candles"/></svg></span><span><b>technical analysis<span class="rtag module">module</span></b><small>Module: the live chart. Trend, levels, and structure you are observing against the plan.</small></span></a><a class="res-i" href="https://the-hub-sable.vercel.app/tools/trading-journal/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>trading journal<span class="rtag tool">tool</span></b><small>Dominique's journal, shared with the community. Where the result gets recorded.</small></span></a></div></section><button class="next" type="button" data-go="4"><span><small>next</small>execute &amp; evaluate</span><i aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></i></button>
+</section>
+<section class="panel" id="execute" hidden>
+<section class="q"><div><span class="lbl">the question</span><h2>A condition from my plan has occurred. Now what?</h2><div class="choices" aria-label="decision"><span class="go">execute</span><span class="">hesitate</span></div></div><div class="act"><span class="lbl">the action</span><p>Do what the plan says when the predefined condition occurs. Then record what happened. Only after a body of trades, evaluate the results for a pattern and decide whether anything needs to change. This is the loop that turns trading into a process.</p></div></section><div class="stepcard bull"><div class="stepcard-h"><span class="chip bull">step 1</span><h4>execute the plan</h4></div><div class="stepcard-b"><p>When the profit‑management condition or the invalidation condition occurs, the decision is already made. Place the order. Execution is simply carrying out the response you defined before the trade.</p><div class="rule in"><span class="lbl">the rule</span><p>When the predefined condition occurs, execute the response written in your plan. Do not wait for additional confirmation or change the condition in the moment.</p></div><div class="note bull"><span class="note-k">example</span><p>Target was a contract price of $2.60. The contract reaches the target, and you exit as planned: $130 profit per contract. The stock runs another $2 the next day. You did not miss anything. That was not your trade, and the journal will show a plan executed cleanly.</p></div></div></div><div class="stepcard soft"><div class="stepcard-h"><span class="chip soft">step 2</span><h4>record the trade</h4></div><div class="stepcard-b"><p>Log it the same day, before you look for the next setup. The record is the raw material for everything that follows.</p><div class="row"><a class="btn" href="https://the-hub-sable.vercel.app/tools/trading-journal/">open the trade journal <svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a></div></div></div><div class="stepcard cool"><div class="stepcard-h"><span class="chip cool">step 3</span><h4>review execution, not just results</h4></div><div class="stepcard-b"><p>Every trade lands in one of four boxes. Evaluate the financial outcome and the execution separately. A losing trade can still reflect planned execution, while a profitable trade can result from execution outside the plan.</p><div class="grp"><div class="tbl"><table><thead><tr><th></th><th>Followed the plan</th><th>Did not follow the plan</th></tr></thead><tbody><tr><td>Profitable trade</td><td>Planned execution + profitable outcome</td><td>Unplanned execution + profitable outcome</td></tr><tr><td>Losing trade</td><td>Planned execution + losing outcome</td><td>Unplanned execution + losing outcome</td></tr></tbody></table></div></div><p>The financial result tells you what happened to the trade. The execution result tells you whether you managed it according to plan. Keep those two evaluations separate.</p></div></div><div class="stepcard gold"><div class="stepcard-h"><span class="chip gold">step 4</span><h4>evaluate the sample</h4></div><div class="stepcard-b"><p>One trade tells you almost nothing. A set of trades managed the same way gives you something to evaluate. Before you change any rule, sit down with the journal and look across the whole body of results for patterns that repeat.</p><div class="rule in"><span class="lbl">the rule</span><p>Review a sample of comparable trades executed under the same rules. Look for patterns that repeat across the sample, and separate the performance of the plan from how consistently you followed it.</p></div><div class="note "><span class="note-k">what to look for</span><p>Losers that were exited late, repeatedly. Winners cut well short of the target, repeatedly. Invalidation levels that were routinely hit and then reversed. A recurring pattern of execution outside the plan. These are the things to investigate across the sample. A single instance of any of them is a Tuesday.</p></div></div></div><div class="stepcard prin"><div class="stepcard-h"><span class="chip prin">step 5</span><h4>change one variable</h4></div><div class="stepcard-b"><p>Once the sample reveals a repeatable pattern, identify one variable to test in the next sample. Keeping the rest of the plan consistent makes it easier to evaluate the effect of that change.</p><div class="rule in"><span class="lbl">the rule</span><p>Test one change at a time when practical. Write the change and the reason on the planner before the next trade, then evaluate it across another sample of comparable trades.</p></div><div class="note bull"><span class="note-k">example</span><p>Across a sample of swing trades, your trailing stop repeatedly triggered on ordinary pullbacks, and price often went on to hit the target. That suggests the trail may be too tight for the daily timeframe. Test one change: trail below the prior two days' low instead of one. Keep the rest of the plan consistent, then evaluate the change across another comparable sample.</p></div></div></div><div class="ask"><span class="lbl">ask yourself</span><blockquote>“Am I changing this rule because of a pattern in the journal, or because of the trade that just closed?”</blockquote><div class="yn"><div class="no"><span class="k">no</span><p><b>trade</b>Do not change it based on one trade. Log the trade, note the urge, and continue collecting comparable trades under the current plan.</p></div><div class="yes"><span class="k"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><p><b>pattern</b>Define one change to test, write down the reason, and carry it into your next Module 5 plan.</p></div></div></div><div class="onward bridge"><div><small>the loop closes where it began</small><b>your next trade starts with the pre-trade checklist and a written plan.</b><p>Carry any change you're testing into the next plan. Then manage the trade according to that plan.</p></div><div class="btnrow"><a class="btn" href="https://the-hub-sable.vercel.app/tools/pre-trade-checklist/">open checklist <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn ghost-d" href="/options-101/trade-planning/">trade planning</a></div></div><div class="pswitch"><span class="lbl">condition changed? switch paths</span><div class="jumps"><button type="button" class="jump bull" data-go="1"><svg class="ic" aria-hidden="true"><use href="#i-chart-up"/></svg>manage a winner</button><button type="button" class="jump bear" data-go="2"><svg class="ic" aria-hidden="true"><use href="#i-chart-down"/></svg>manage a loser</button><button type="button" class="jump cool" data-go="3"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg>stay with the trade</button></div></div><section class="res"><span class="lbl">companion resources</span><div class="res-list"><a class="res-i" href="https://the-hub-sable.vercel.app/options-101/trade-planning/planner/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>trade planner<span class="rtag tool">tool</span></b><small>The plan you wrote before entry. Every decision in this module points back to it.</small></span></a><a class="res-i" href="/options-101/technical-analysis/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-candles"/></svg></span><span><b>technical analysis<span class="rtag module">module</span></b><small>Module: the live chart. Trend, levels, and structure you are observing against the plan.</small></span></a><a class="res-i" href="https://the-hub-sable.vercel.app/tools/trading-journal/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>trading journal<span class="rtag tool">tool</span></b><small>Dominique's journal, shared with the community. Where the result gets recorded.</small></span></a><a class="res-i" href="/options-101/trade-planning/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span><span><b>trade planning<span class="rtag module">module</span></b><small>Module 5: how the plan was built. Revisit it if your plan is missing a condition.</small></span></a><a class="res-i" href="/options-101/options-chain/"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg></span><span><b>the options chain<span class="rtag module">module</span></b><small>Module: contract mechanics. Reference it, do not relearn it here.</small></span></a><div class="res-i soon"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><span><b>risk management<span class="rtag module">module</span><em>coming soon</em></b><small>Module: position sizing and max loss. Coming soon.</small></span></div></div></section>
+</section>
+</div></main>
+
+<footer><div class="wrap">
+  <span><span class="fd"><i></i><i></i><i></i></span>options 101 · trade management · education only, not financial advice</span>
+  <span class="slog">first-gen, not last.</span>
+</div></footer>
+
+<script>
+(() => {
+  // phone: when a row of tabs or chips is wider than the screen, show soft arrows at the edges
+  // that stay visible (no swipe needed to discover them) and scroll the row when tapped
+  function scrollHints(sc) {
+    const host = sc.parentElement;
+    const mk = dir => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'sa ' + dir; b.hidden = true;
+      b.setAttribute('aria-label', dir === 'l' ? 'scroll left' : 'scroll right');
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dir === 'l' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6') +
+        '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener('click', () => sc.scrollBy({left: (dir === 'l' ? -1 : 1) * sc.clientWidth * 0.7, behavior: 'smooth'}));
+      host.appendChild(b);
+      return b;
+    };
+    const l = mk('l'), r = mk('r');
+    const upd = () => { const max = sc.scrollWidth - sc.clientWidth; l.hidden = !(sc.scrollLeft > 4); r.hidden = !(sc.scrollLeft < max - 4); };
+    sc.addEventListener('scroll', upd, {passive: true});
+    addEventListener('resize', upd);
+    upd();
+    return upd;
+  }
+
+  const steps = [...document.querySelectorAll('.step')], panels = [...document.querySelectorAll('.panel')];
+  function go(i, scroll) {
+    steps.forEach((s, j) => { s.setAttribute('aria-selected', j === i); s.classList.toggle('done', j < i); });
+    panels.forEach((p, j) => p.hidden = j !== i);
+    if (history.replaceState) history.replaceState(null, '', '#' + panels[i].id);
+    if (scroll) document.querySelector('.steps').scrollIntoView({block: 'start'});
+  }
+  steps.forEach((s, i) => s.addEventListener('click', () => go(i, false)));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go, true)));
+  // expandable sections: one open at a time within a section (fallback for browsers without <details name>)
+  document.querySelectorAll('details.acc').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    document.querySelectorAll(`details.acc[name="${d.getAttribute('name')}"]`).forEach(o => { if (o !== d) o.open = false; });
+    if (d.getBoundingClientRect().top < 120) d.scrollIntoView({block: 'start'});
+  }));
+  const start = panels.findIndex(p => '#' + p.id === location.hash);
+  if (start > 0) go(start, false);
+  const tabs = document.querySelector('.steps .wrap');
+  if (tabs) {
+    const upd = scrollHints(tabs);
+    // keep the open section's tab in view on phones
+    const centre = i => { const s = steps[i].getBoundingClientRect(), w = tabs.getBoundingClientRect();
+      tabs.scrollTo({left: tabs.scrollLeft + (s.left - w.left) - (w.width - s.width) / 2, behavior: 'smooth'}); setTimeout(upd, 400); };
+    steps.forEach((s, i) => s.addEventListener('click', () => centre(i)));
+    document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => centre(+b.dataset.go)));
+    if (start > 0) centre(start);
+  }
+})();
+</script>
+
+<script>
+(function () {
+  // Top bar on every module and tool: the back button returns to the page you came from, named after it,
+  // and lands on the same section (history.back keeps the scroll and the open section). Opened directly
+  // (Kajabi, a bookmark) it goes to the hub. When back leads somewhere other than the hub, a "the hub"
+  // button appears too, so the hub is always one tap away.
+  var NAMES = {"/": "the hub", "/options-101/foundations/": "foundations", "/options-101/introduction/": "intro to options", "/options-101/options-chain/": "the options chain", "/options-101/technical-analysis/": "technical analysis", "/options-101/trade-planning/": "trade planning", "/options-101/trade-planning/planner/": "trade planner", "/options-101/trade-management/": "trade management", "/tools/pre-trade-checklist/": "pre-trade checklist", "/tools/options-calculator/": "options calculator", "/tools/flashcards/": "flashcards", "/tools/growth-calculator/": "growth calculator", "/tools/trading-journal/": "trading journal", "/tools/passive-income-calculator/": "passive income calculator"};
+  function key(p) { p = p.replace(/index\.html$/, ''); return p.slice(-1) === '/' ? p : p + '/'; }
+  var back = document.querySelector('.nav a.back');
+  if (!back) return;
+  var here = key(location.pathname), prev = null;
+  try {
+    var r = document.referrer ? new URL(document.referrer) : null;
+    if (r && r.origin === location.origin && key(r.pathname) !== here && NAMES[key(r.pathname)]) prev = key(r.pathname);
+  } catch (e) {}
+  var target = prev || '/';
+  [].slice.call(back.childNodes).forEach(function (n) { if (n.nodeType === 3) back.removeChild(n); });
+  back.appendChild(document.createTextNode(NAMES[target] || 'the hub'));
+  back.setAttribute('href', target);
+  if (!prev) return;
+  back.addEventListener('click', function (e) {
+    if (history.length > 1) { e.preventDefault(); history.back(); }
+  });
+  if (target === '/') return;
+  var hub = document.createElement('a');
+  hub.className = 'hubbtn';
+  hub.href = '/';
+  hub.setAttribute('aria-label', 'go to the hub');
+  hub.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7M6.5 10v9.5h11V10" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the hub</span>';
+  back.insertAdjacentElement('afterend', hub);
+  back.parentElement.classList.add('has-hubbtn');
+})();
+</script>
+</body>
+</html>
