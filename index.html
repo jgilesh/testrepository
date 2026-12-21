@@ -271,8 +271,16 @@ footer .fdots i{width:7px;height:7px;border-radius:50%;background:var(--prin)}
   .cats .cres{right:16px;width:calc(100% - 32px)}
 }
 
+/* buttons as rounded rectangles, like Dominique AI (2026-12-21) */
+.links a,.chip,.cbox,.cats .cbox,.pill-eyebrow{border-radius:10px}
+.btn,.nav-cta{border-radius:12px}
+.mod .num{border-radius:7px}
+
+/* the wordmark: the official logo as a vector, orange (2026-12-21) */
+.brand img.wm{display:block;height:28px;width:auto}
+@media (max-width:640px){.brand img.wm{height:24px}}
+
 /* practice block (new) */
-.practice{margin-bottom:26px}
 .pr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .pr{display:grid;grid-template-columns:104px minmax(0,1fr);background:#fff;border:1px solid var(--timb);border-radius:20px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 a.pr:hover{transform:translateY(-4px);box-shadow:0 22px 40px -28px rgba(43,47,56,.6);border-color:var(--char)}
@@ -308,6 +316,10 @@ a.pr:hover .go{background:var(--prin);color:#fff;transform:rotate(-45deg)}
 .links a,.chip,.cbox,.cats .cbox,.pill-eyebrow{border-radius:10px}
 .btn,.nav-cta{border-radius:12px}
 .mod .num{border-radius:7px}
+
+/* the wordmark, as on Dominique AI (new) */
+.brand img.wm{display:block;height:28px;width:auto}
+@media (max-width:640px){.brand img.wm{height:24px}}
 </style>
 </head>
 <body>
@@ -452,10 +464,10 @@ a.pr:hover .go{background:var(--prin);color:#fff;transform:rotate(-45deg)}
   </g>
 </symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 
-<div class="pv-ribbon"><b>preview</b>review copy of the hub. the practice block and the rounded buttons are new; other links open the live hub.</div>
+<div class="pv-ribbon"><b>preview</b>review copy of the hub. the practice block, rounded buttons and logo are new; other links open the live hub.</div>
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="demystified, the hub"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20168.473%2042.639%22%20width%3D%22168.473%22%20height%3D%2242.639%22%20fill%3D%22currentColor%22%3E%3Ctitle%3Edemystified%20logomark-dots%3C/title%3E%3Cpath%20d%3D%22M21.172%2038.513C29.883%2038.513%2036.878%2032.375%2038.245%2024.308L78.126%2024.308C79.466%2032.402%2086.461%2038.513%2094.93%2038.513C103.4%2038.513%20110.636%2032.375%20112.003%2024.308L130.201%2024.308C131.541%2032.402%20138.536%2038.513%20147.006%2038.513C156.735%2038.513%20164.346%2030.901%20164.346%2021.44C164.346%2011.979%20156.735%204.126%20147.006%204.126C138.59%204.126%20131.648%2010.157%20130.228%2018.331L111.976%2018.331C110.556%2010.157%20103.587%204.126%2094.93%204.126C86.273%204.126%2079.573%2010.157%2078.152%2018.331L38.218%2018.331C36.798%2010.157%2029.829%204.126%2021.172%204.126C11.738%204.126%204.126%2011.738%204.126%2021.44C4.126%2031.142%2011.738%2038.513%2021.172%2038.513Z%22/%3E%3C/svg%3E" alt=""><b>demystified</b></a>
+    <a class="brand" href="#top" aria-label="demystified, the hub"><img class="wm" src="/wordmark.svg" alt="demystified" width="128" height="28"></a>
   </div>
 </header>
 
@@ -478,6 +490,7 @@ a.pr:hover .go{background:var(--prin);color:#fff;transform:rotate(-45deg)}
   <div class="wrap" role="toolbar" aria-label="filter by category">
     <button class="chip" data-f="all" aria-pressed="true">all</button>
     <button class="chip" data-f="options" aria-pressed="false"><span class="sw" style="background:var(--prin)"></span>options 101 <span class="n">6</span></button>
+    <button class="chip" data-f="practice" aria-pressed="false"><span class="sw" style="background:var(--peach)"></span>practice <span class="n">6</span></button>
     <button class="chip" data-f="tools" aria-pressed="false"><span class="sw" style="background:var(--char)"></span>tools <span class="n">7</span></button>
     <label class="cbox" id="cbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="cq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="search the hub" aria-label="search the hub" role="combobox" aria-controls="cres" aria-expanded="false"><button class="cx" type="button" id="cx" aria-label="close search">×</button></label>
   </div>
@@ -509,6 +522,25 @@ a.pr:hover .go{background:var(--prin);color:#fff;transform:rotate(-45deg)}
     </div>
   </section>
 
+  <section class="sec" id="practice" data-cat="practice">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker"><span class="sw" style="background:var(--peach)"></span>practice</span>
+          <h2>learn it by doing it</h2>
+        </div>
+        <span class="meta">6 practices · made-up scenarios, no real money</span>
+      </div>
+      <div class="pr-grid">
+          <a class="pr" href="/practice/foundations/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-foundations"/></svg></div><div class="pr-body"><span class="tag">module 01</span><h3>foundations</h3><p>know the number before the screen shows it.</p><div class="pr-foot"><span class="n">10 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/introduction/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-intro"/></svg></div><div class="pr-body"><span class="tag">module 02</span><h3>intro to options</h3><p>calls, puts, cost and the order ticket.</p><div class="pr-foot"><span class="n">10 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/options-chain/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-chain"/></svg></div><div class="pr-body"><span class="tag">module 03</span><h3>the options chain</h3><p>read a chain and pick the contract.</p><div class="pr-foot"><span class="n">15 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/technical-analysis/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-ta"/></svg></div><div class="pr-body"><span class="tag">module 04</span><h3>technical analysis</h3><p>charts that move. read them, then decide.</p><div class="pr-foot"><span class="n">19 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/trade-planning/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-plan"/></svg></div><div class="pr-body"><span class="tag">module 05</span><h3>trade planning</h3><p>size it, write the exit, then enter.</p><div class="pr-foot"><span class="n">11 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
+          <a class="pr" href="/practice/trade-management/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-manage"/></svg></div><div class="pr-body"><span class="tag">module 06</span><h3>trade management</h3><p>a trade plays out. hold, take profit or cut.</p><div class="pr-foot"><span class="n">12 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a></div>
+    </div>
+  </section>
+
   <section class="sec" id="tools" data-cat="tools">
     <div class="wrap">
       <div class="sec-head">
@@ -516,19 +548,8 @@ a.pr:hover .go{background:var(--prin);color:#fff;transform:rotate(-45deg)}
           <span class="kicker"><span class="sw" style="background:var(--char)"></span>tools</span>
           <h2>your toolkit</h2>
         </div>
-        <span class="meta">practice · 7 tools</span>
+        <span class="meta">7 tools</span>
       </div>
-      <div class="practice" id="practice">
-        <div class="sub-head"><h3>practice</h3><span>one per module · made-up scenarios, no real money</span></div>
-        <div class="pr-grid">
-          <a class="pr" href="/practice/foundations/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-foundations"/></svg></div><div class="pr-body"><span class="tag">module 01</span><h3>foundations</h3><p>know the number before the screen shows it.</p><div class="pr-foot"><span class="n">10 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
-          <a class="pr" href="/practice/introduction/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-intro"/></svg></div><div class="pr-body"><span class="tag">module 02</span><h3>intro to options</h3><p>calls, puts, cost and the order ticket.</p><div class="pr-foot"><span class="n">10 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
-          <a class="pr" href="/practice/options-chain/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-chain"/></svg></div><div class="pr-body"><span class="tag">module 03</span><h3>the options chain</h3><p>read a chain and pick the contract.</p><div class="pr-foot"><span class="n">15 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
-          <a class="pr" href="/practice/technical-analysis/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-ta"/></svg></div><div class="pr-body"><span class="tag">module 04</span><h3>technical analysis</h3><p>charts that move. read them, then decide.</p><div class="pr-foot"><span class="n">19 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
-          <a class="pr" href="/practice/trade-planning/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-plan"/></svg></div><div class="pr-body"><span class="tag">module 05</span><h3>trade planning</h3><p>size it, write the exit, then enter.</p><div class="pr-foot"><span class="n">11 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a>
-          <a class="pr" href="/practice/trade-management/"><div class="pr-art"><svg aria-hidden="true"><use href="#art-manage"/></svg></div><div class="pr-body"><span class="tag">module 06</span><h3>trade management</h3><p>a trade plays out. hold, take profit or cut.</p><div class="pr-foot"><span class="n">12 skills</span><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></div></a></div>
-      </div>
-      <div class="sub-head bento-head"><h3>tools</h3><span>7 tools</span></div>
       <div class="bento">
         <a class="tool big" href="https://the-hub-sable.vercel.app/tools/pre-trade-checklist/"><div class="art"><svg><use href="#art-checklist"/></svg></div><div class="body"><div><span class="tag">before every trade</span><h3>pre-trade checklist</h3><p>six checks, one decision.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>
         <a class="tool" href="https://the-hub-sable.vercel.app/options-101/trade-planning/planner/"><div class="art"><svg><use href="#art-planner"/></svg></div><div class="body"><div><h3>trade planner</h3><p>three steps, one written plan.</p></div><span class="go"><svg class="ic"><use href="#i-arrow"/></svg></span></div></a>

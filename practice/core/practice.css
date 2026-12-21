@@ -324,3 +324,7 @@ body.sheet{background:#fff;padding:16px;font-size:13px}
 .back,.btn.sm,.ctab{border-radius:10px}
 .btn{border-radius:12px}
 .chip{border-radius:7px}
+
+/* the wordmark, as on Dominique AI: the official logo traced to a vector, orange (John, 2026-12-21) */
+.brand img.wm{display:block;height:28px;width:auto}
+@media(max-width:860px){.brand img.wm{height:24px}}
