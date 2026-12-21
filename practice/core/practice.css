@@ -319,3 +319,8 @@ body.sheet{background:#fff;padding:16px;font-size:13px}
   .chain table{font-size:13.5px}
   .conf .btn{font-size:13.5px;padding:12px 4px}
 }
+
+/* rounded rectangles, like Dominique AI (John, 2026-12-21) */
+.back,.btn.sm,.ctab{border-radius:10px}
+.btn{border-radius:12px}
+.chip{border-radius:7px}
