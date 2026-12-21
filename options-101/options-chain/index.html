@@ -489,15 +489,22 @@ footer .fd{display:inline-flex;gap:7px;margin-right:12px;vertical-align:middle}f
 @media (max-width:640px){.brand img.wm{height:24px}}
 </style>
 <style>
-/* "the hub" button in the top bar, shown when back leads somewhere else (see back-nav.js) */
+/* "the hub" button and the way back in the top bar (2026-12-21): "the hub" always in the middle, the way back on the left only when there is one.
+   Both plain dark links with no box. See back-nav.js */
 .nav .has-hubbtn{position:relative}
-.hubbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;font:600 14px/1 'Work Sans',system-ui,-apple-system,sans-serif;color:#3A3F4A;background:#fff;border:1px solid #D6D1CB;border-radius:999px;padding:9px 15px 9px 12px;text-decoration:none;white-space:nowrap}
+.nav a.back{background:none;border:0;border-radius:0;padding:8px 0;color:#3A3F4A;font-weight:600;gap:8px;text-decoration:none}
+.nav a.back svg{width:16px;height:16px}
+.nav a.back:hover{text-decoration:underline;text-underline-offset:4px;border:0}
+.nav a.back.gone{visibility:hidden}
+.hubbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;font:600 14px/1 'Work Sans',system-ui,-apple-system,sans-serif;color:#3A3F4A;background:none;border:0;padding:8px 4px;text-decoration:none;white-space:nowrap}
 .hubbtn svg{width:17px;height:17px;flex:none}
-.hubbtn:hover{border-color:#3A3F4A}
-.hubbtn:focus-visible{outline:2px solid #FF993F;outline-offset:2px}
+.hubbtn:hover{text-decoration:underline;text-underline-offset:4px}
+.nav a.back:focus-visible,.hubbtn:focus-visible{outline:2px solid #FF993F;outline-offset:3px;border-radius:6px}
 @media (max-width:640px){
-  .hubbtn{position:static;transform:none;margin:0 auto 0 8px;width:40px;height:40px;padding:0;justify-content:center;flex:none}
+  .hubbtn{padding:10px}
   .hubbtn span{display:none}
+  .hubbtn svg{width:21px;height:21px}
+  .nav a.back{max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 </style>
 </head>
@@ -657,10 +664,12 @@ footer .fd{display:inline-flex;gap:7px;margin-right:12px;vertical-align:middle}f
 </script>
 <script>
 (function () {
-  // Top bar on every module and tool: the back button returns to the page you came from, named after it,
-  // and lands on the same section (history.back keeps the scroll and the open section). Opened directly
-  // (Kajabi, a bookmark) it goes to the hub. When back leads somewhere other than the hub, a "the hub"
-  // button appears too, so the hub is always one tap away.
+  // Top bar on every module, tool and practice page (John, 2026-12-21):
+  //  · "the hub", with a house, is always in the middle.
+  //  · the way back ("← trade planning") shows on the left only when you came from another page of the hub
+  //    that is not the hub itself. It returns to that page on the same section (history.back keeps the
+  //    scroll and the open section). Opened from the hub, or directly (Kajabi, a bookmark), it stays hidden.
+  //  · both are plain dark links, no box.
   var NAMES = {"/": "the hub", "/options-101/foundations/": "foundations", "/options-101/introduction/": "intro to options", "/options-101/options-chain/": "the options chain", "/options-101/technical-analysis/": "technical analysis", "/options-101/trade-planning/": "trade planning", "/options-101/trade-planning/planner/": "trade planner", "/options-101/trade-management/": "trade management", "/tools/pre-trade-checklist/": "pre-trade checklist", "/tools/options-calculator/": "options calculator", "/tools/flashcards/": "flashcards", "/tools/growth-calculator/": "growth calculator", "/tools/trading-journal/": "trading journal", "/tools/passive-income-calculator/": "passive income calculator"};
   function key(p) { p = p.replace(/index\.html$/, ''); return p.slice(-1) === '/' ? p : p + '/'; }
   var back = document.querySelector('.nav a.back');
@@ -670,15 +679,6 @@ footer .fd{display:inline-flex;gap:7px;margin-right:12px;vertical-align:middle}f
     var r = document.referrer ? new URL(document.referrer) : null;
     if (r && r.origin === location.origin && key(r.pathname) !== here && NAMES[key(r.pathname)]) prev = key(r.pathname);
   } catch (e) {}
-  var target = prev || '/';
-  [].slice.call(back.childNodes).forEach(function (n) { if (n.nodeType === 3) back.removeChild(n); });
-  back.appendChild(document.createTextNode(NAMES[target] || 'the hub'));
-  back.setAttribute('href', target);
-  if (!prev) return;
-  back.addEventListener('click', function (e) {
-    if (history.length > 1) { e.preventDefault(); history.back(); }
-  });
-  if (target === '/') return;
   var hub = document.createElement('a');
   hub.className = 'hubbtn';
   hub.href = '/';
@@ -687,6 +687,18 @@ footer .fd{display:inline-flex;gap:7px;margin-right:12px;vertical-align:middle}f
     'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the hub</span>';
   back.insertAdjacentElement('afterend', hub);
   back.parentElement.classList.add('has-hubbtn');
+  if (!prev || prev === '/') {
+    back.classList.add('gone');
+    back.setAttribute('aria-hidden', 'true');
+    back.tabIndex = -1;
+    return;
+  }
+  [].slice.call(back.childNodes).forEach(function (n) { if (n.nodeType === 3 || (n.nodeType === 1 && n.tagName !== 'svg' && n.tagName !== 'SVG')) back.removeChild(n); });
+  back.appendChild(document.createTextNode(NAMES[prev]));
+  back.setAttribute('href', prev);
+  back.addEventListener('click', function (e) {
+    if (history.length > 1) { e.preventDefault(); history.back(); }
+  });
 })();
 </script>
 <style>

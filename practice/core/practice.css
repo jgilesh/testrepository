@@ -328,3 +328,53 @@ body.sheet{background:#fff;padding:16px;font-size:13px}
 /* the wordmark, as on Dominique AI: the official logo traced to a vector, orange (John, 2026-12-21) */
 .brand img.wm{display:block;height:28px;width:auto}
 @media(max-width:860px){.brand img.wm{height:24px}}
+
+/* calmer start screen (John, 2026-12-21): one column with the module picture on the right, one line of
+   totals, one strip for how it works. The topic list lives on its own screen ("one topic at a time"). */
+.hero2{padding:40px 0 26px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:44px;align-items:center}
+.h2l{min-width:0}
+.hero2 h1{font-family:var(--disp);font-weight:400;font-size:clamp(2.8rem,6.5vw,4.6rem);line-height:.95;letter-spacing:-1.6px;margin:14px 0 10px}
+.hero2 .lede{max-width:62ch}
+.cover2{aspect-ratio:4/3;border-radius:28px;display:grid;place-items:center;padding:58px 40px 26px;position:relative;overflow:hidden}
+.cover2.light{background:var(--champ);color:var(--char)}.cover2.dark{background:var(--char);color:var(--isa)}
+.cover2::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;right:-14%;top:-22%}
+.cover2.light::before{background:var(--peach)}.cover2.dark::before{background:var(--prin);opacity:.16}
+.cover2 svg{position:relative;width:100%;height:100%}
+.cover2 .num{position:absolute;left:24px;top:16px;font-family:var(--disp);font-size:2.6rem;line-height:1}
+.cover2.light .num{color:var(--char)}.cover2.dark .num{color:var(--peach)}
+.cover2 .ptag{position:absolute;right:18px;bottom:16px;font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;background:var(--prin);color:var(--char);padding:6px 10px;border-radius:7px}
+.btn.orange{background:var(--prin);border-color:var(--prin);color:var(--char)}
+.btn.orange svg{color:var(--char)}
+.btn.orange:hover:not(:disabled){background:var(--tang);border-color:var(--tang)}
+.tally2{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px;font-size:14px;color:var(--taupe)}
+.tally2 b{font-family:var(--disp);font-weight:400;font-size:1.35rem;color:var(--char);margin-right:4px}
+.cal2{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--char);margin-top:8px}.cal2 b{font-weight:600}
+.flow2{border-top:1px solid rgba(58,63,74,.12);border-bottom:1px solid rgba(58,63,74,.12);padding:18px 0 16px;margin-bottom:6px}
+.flow2 ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}
+.flow2 li{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.flow2 li i{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--champ);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+.flow2 li b{font-weight:600;font-size:14.5px;line-height:1.2}
+.flow2 li span{font-size:12.5px;color:var(--taupe);line-height:1.25}
+.flow2 p{font-size:13px;color:var(--taupe);line-height:1.5;margin-top:14px;max-width:80ch}
+.topics-head{padding:30px 0 6px}
+.topics-head h1{font-family:var(--disp);font-weight:400;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;letter-spacing:-1px;margin:10px 0 8px}
+.topics-head .lede{max-width:62ch}
+@media(max-width:860px){
+  .hero2{grid-template-columns:minmax(0,1fr);gap:0;padding:22px 0 20px}
+  .cover2{display:none}
+  .hero2 h1{font-size:2.7rem;letter-spacing:-1.2px;margin:10px 0 8px}
+  .lcta{gap:10px}.lcta .btn.big{padding:13px 18px;font-size:15px}
+  .tally2{gap:4px 16px;font-size:13px;margin-top:18px}
+  .tally2 b{font-size:1.2rem}
+  .flow2{padding:14px 0 12px}
+  .flow2 ol{gap:8px}
+  .flow2 li{grid-template-columns:1fr;row-gap:2px;justify-items:start}
+  .flow2 li i{grid-row:auto;width:26px;height:26px;font-size:12px;margin-bottom:4px}
+  .flow2 li b{font-size:13.5px}
+  .flow2 p{font-size:12.5px;margin-top:12px}
+  .topics-head{padding:18px 0 4px}
+  .topics-head h1{font-size:2.2rem}
+}
+/* "one topic at a time": white, like the back button (John, 2026-12-21) */
+#topics{background:#fff;border:1.5px solid var(--timb)}
+#topics:hover{background:#fff;border-color:var(--char)}

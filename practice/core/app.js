@@ -162,13 +162,18 @@ var viewEl,askEl,actEl,tickEl;
 function lvlOf(kind){return kind==='guided'?0:kind==='hard'?2:1}
 function pickNext(){var due=null;Q.requeue=Q.requeue.filter(function(q){if(!due&&q.at<=Q.count){due=q;return false}return true});
   if(Q.mode==='skill'){var sk=BYID[Q.skill],sg=stageOf(sk);return{sk:sk,kind:sg==='guided'?'guided':sg==='own'?'own':sg==='real'&&Q.real?'real':'hard'}}
-  if(Q.mode==='mixed'){var pool=SKILLS.filter(function(s){return st(s.id).g>=G.guided});if(pool.length<2)pool=SKILLS;
-    var m=pool[Math.floor(Math.random()*pool.length)];if(pool.length>1)while(m.id===Q.last)m=pool[Math.floor(Math.random()*pool.length)];return{sk:m,kind:'mixed'}}
-  if(due)return{sk:BYID[due.id],kind:'own'};
-  var open=SKILLS.filter(function(s){var g=stageOf(s);return g==='guided'||g==='own'}),act=open.slice(0,3);
-  if(!act.length){var rl=SKILLS.filter(function(s){return stageOf(s)==='real'})[0];if(rl)return{sk:rl,kind:'real'};Q.mode='mixed';return pickNext()}
-  var gd=act.filter(function(s){return stageOf(s)==='guided'})[0];if(gd)return{sk:gd,kind:'guided'};
-  var c=act.filter(function(s){return s.id!==Q.last});c=c.length?c:act;return{sk:c[Math.floor(Math.random()*c.length)],kind:'own'}}
+  if(due)return{sk:BYID[due.id],kind:'mixed'};
+  // the main path (John, 2026-12-21): mixed by default. A skill she has not met yet comes in with its guided
+  // reps first; after that it joins the mix of everything she has met, with its name hidden.
+  var met=SKILLS.filter(function(s){return st(s.id).g>=G.guided}),fresh=SKILLS.filter(function(s){return st(s.id).g<G.guided});
+  var started=fresh.filter(function(s){return st(s.id).g>0})[0];
+  if(started)return{sk:started,kind:'guided'};                                  // finish the guided pair before mixing
+  if(fresh.length&&(met.length<2||Q.sinceNew>=4)){Q.sinceNew=0;return{sk:fresh[0],kind:'guided'}}
+  Q.sinceNew=(Q.sinceNew||0)+1;
+  var open=met.filter(function(s){return stageOf(s)==='own'}),pool=open.length&&Math.random()<.8?open:met;
+  if(!pool.length)pool=SKILLS;
+  var c=pool.filter(function(s){return s.id!==Q.last});c=c.length?c:pool;
+  return{sk:c[Math.floor(Math.random()*c.length)],kind:'mixed'}}
 function nextRep(){var nx=pickNext();startRep(nx.sk,nx.kind)}
 function startRep(sk,kind,seed){gen++;cancelAnimationFrame(raf);
   seed=seed||Math.floor(Math.random()*2e9)+1;var r=P.rng(seed),rep=kind==='real'?sk.real(r):sk.gen(r,kind==='mixed'?(st(sk.id).c>=G.own?2:1):lvlOf(kind));
@@ -295,7 +300,7 @@ function feedback(res,nxt){var rep=R.rep,sk=R.sk,last=!nxt,msg='',s=st(sk.id);
     if(R.conf){var cf=store.conf[R.conf];cf[1]++;if(R.allOk)cf[0]++}
     if(R.kind==='guided'){s.g++;if(s.g===G.guided)msg='The help comes off now. The next reps of this skill are on your own.'}
     else if(R.kind==='own'||R.kind==='mixed'){if(R.allOk){if(s.c<G.own){s.c++;if(s.c===G.own)msg=sk.real?'Nine clean reps on your own. One thing left for this skill: do it for real.':'Nine clean reps on your own. This skill is done.'}}
-      else if(R.kind==='own'&&Q.mode==='go')Q.requeue.push({id:sk.id,at:Q.count+2})}
+      else if(Q.mode==='go')Q.requeue.push({id:sk.id,at:Q.count+2})}
     else if(R.kind==='real'){s.real=1;msg='That is the whole skill: guided, on your own, and for real.'}
     save()}
   var rule=rep.rule||sk.rule,h='<div class="fb'+(res.ok?'':' miss')+'"><div class="v">'+esc(res.v||(res.ok?'good read.':'not this time.'))+'</div><p>'+esc(res.t)+'</p>'+
@@ -317,29 +322,38 @@ function meter(sk){var s=st(sk.id),h='<span class="meter" title="guided, on your
   for(var i=0;i<G.guided;i++)h+='<i class="g'+(i<s.g?' on':'')+'"></i>';h+='<u></u>';
   for(i=0;i<G.own;i++)h+='<i class="'+(i<s.c?'on':'')+'"></i>';
   if(sk.real)h+='<u></u><i class="r'+(s.real?' on':'')+'"></i>';return h+'</span>'}
+var HV='main';
 function home(){gen++;cancelAnimationFrame(raf);R=null;show('home');var t=tot(),nSk=SKILLS.length,min=0;
   SKILLS.forEach(function(s){min+=G.guided+G.own+(s.real?G.real:0)});
   var conf=store.conf,cal=[['s','sure'],['f','fairly sure'],['g','guessing']].filter(function(c){return conf[c[0]][1]>=3}).map(function(c){return'<span>when you said <b>'+c[1]+'</b>, you were right '+conf[c[0]][0]+' of '+conf[c[0]][1]+'</span>'}).join('');
-  var h='<div class="lhero"><div><span class="crumb"><span class="sw"></span><span><i>options 101 · </i>module '+M.num+' · <b>practice</b></span></span><h1>'+esc(M.name)+'</h1>'+
-    '<p class="anchor">'+esc(M.anchor||'you learn it by doing it.')+'</p><p class="lede">'+esc(M.blurb)+'</p>'+
-    '<div class="lcta"><button class="btn big" id="go">'+(t.n?'keep going':'start')+' '+IC.arrow+'</button><button class="btn ghost big" id="mixed">'+IC.mix+' mixed reps</button></div></div>'+
-    '<div class="stats"><div><b>'+t.n+'</b><span>reps done</span></div><div><b>'+(t.n?Math.round(t.ok/t.n*100)+'%':'–')+'</b><span>clean</span></div><div><b>'+t.done+' / '+nSk+'</b><span>skills finished</span></div><p>'+nSk+' skills · about '+min+' clean reps to finish · no two reps are the same</p>'+(cal?'<div class="cal">'+cal+'</div>':'')+'</div></div>'+
-    '<div class="notes"><div class="note a"><span class="eyebrow">practice only</span><p>Every chart, price and account here is made up. No real stocks, no real money, no real orders. Nothing here is advice.</p></div>'+
-    '<div class="note b"><span class="eyebrow">how it works</span><p>Each skill starts <b>guided</b>, then the help comes off and you do it <b>on your own</b>, then you do it <b>for real</b> on your own screen. A missed rep does not count, and that skill comes back.</p></div></div>';
-  (M.sections||[{id:'',name:''}]).forEach(function(sec){var list=SKILLS.filter(function(s){return(s.section||'')===sec.id});if(!list.length)return;
+  var CV=window.PRACTICE_COVER,cover=CV?'<div class="cover2 '+CV.cls+'" aria-hidden="true"><svg><use href="#'+CV.art+'"/></svg><span class="num">'+CV.num+'</span><span class="ptag">practice</span></div>':'';
+  var tally='<div class="tally2"><span><b>'+t.n+'</b> reps done</span><span><b>'+(t.n?Math.round(t.ok/t.n*100)+'%':'–')+'</b> clean</span><span><b>'+t.done+' of '+nSk+'</b> skills finished</span></div>'+(cal?'<div class="cal2">'+cal+'</div>':'');
+  var h,topics=HV==='topics';
+  if(!topics){
+    h='<div class="hero2"><div class="h2l"><span class="crumb"><span class="sw"></span><span><i>options 101 · </i>module '+M.num+' · <b>practice</b></span></span><h1>'+esc(M.name)+'</h1>'+
+      '<p class="anchor">'+esc(M.anchor||'you learn it by doing it.')+'</p><p class="lede">'+esc(M.blurb)+'</p>'+
+      '<div class="lcta"><button class="btn big orange" id="go">'+IC.mix+' '+(t.n?'keep practising':'start practising')+' '+IC.arrow+'</button><button class="btn ghost big" id="topics">one topic at a time</button></div>'+
+      tally+'</div>'+cover+'</div>'+
+      '<div class="flow2"><ol><li><i>1</i><b>guided</b><span>with hints</span></li><li><i>2</i><b>on your own</b><span>9 clean reps</span></li><li><i>3</i><b>for real</b><span>on your own screen</span></li></ol>'+
+      '<p>Practice only: made-up charts, prices and accounts. No real money, no real orders, nothing here is advice. Topics come in mixed, the way real charts and screens do. A missed rep doesn&rsquo;t count, and that skill comes back.</p></div>';
+    if(M.rules)h+='<div class="myrules"><h2 class="sech">'+esc(M.rules.title||'my rules')+'</h2><p class="lede">'+esc(M.rules.lead)+'</p><div id="rulelist"></div><div class="ruleadd"><input id="rulein" type="text" maxlength="200" placeholder="'+esc(M.rules.placeholder||'If ..., then I ...')+'"><button class="btn sm" id="ruleadd">add</button></div></div>';
+  }else{
+    h='<div class="topics-head"><a class="allsets" href="#" id="tback">'+IC.arrow+'back</a><h1>one topic at a time</h1><p class="lede">Pick a topic to work on just that one. This is also where you see how each one is going.</p>'+tally+'</div>';
+  }
+  if(topics)(M.sections||[{id:'',name:''}]).forEach(function(sec){var list=SKILLS.filter(function(s){return(s.section||'')===sec.id});if(!list.length)return;
     h+=(sec.name?'<h2 class="sech">'+esc(sec.name)+'</h2>':'')+'<div class="sklist">'+list.map(function(sk){var g=stageOf(sk),s=st(sk.id);
       return'<div class="sk '+g+'"><div class="skt"><b>'+esc(sk.name)+'</b><span>'+esc(sk.goal||'')+'</span></div>'+meter(sk)+
         '<div class="ska"><span class="skn">'+(g==='done'?'finished':g==='real'?'ready for real':g==='own'?s.c+' of '+G.own+' clean':s.n?'guided':'not started')+'</span>'+
         (g==='real'?'<button class="btn sm" data-real="'+sk.id+'">do it for real</button>':'')+'<button class="btn ghost sm" data-sk="'+sk.id+'">'+(g==='done'?'extra reps':'practice')+'</button></div></div>'}).join('')+'</div>'});
-  if(M.rules){h+='<div class="myrules"><h2 class="sech">'+esc(M.rules.title||'my rules')+'</h2><p class="lede">'+esc(M.rules.lead)+'</p><div id="rulelist"></div><div class="ruleadd"><input id="rulein" type="text" maxlength="200" placeholder="'+esc(M.rules.placeholder||'If ..., then I ...')+'"><button class="btn sm" id="ruleadd">add</button></div></div>'}
   h+='<p class="foot2"><button class="lk" id="reset" type="button"'+(t.n||store.rules.length?'':' hidden')+'>clear my progress on this device</button></p>';
   $('#home').innerHTML=h;
-  $('#go').onclick=function(){Q={mode:'go',requeue:[],count:0,clean:0};nextRep()};
-  $('#mixed').onclick=function(){Q={mode:'mixed',requeue:[],count:0,clean:0};nextRep()};
+  var go=$('#go');if(go)go.onclick=function(){Q={mode:'go',requeue:[],count:0,clean:0,sinceNew:0};nextRep()};
+  var tp=$('#topics');if(tp)tp.onclick=function(){HV='topics';home()};
+  var tb=$('#tback');if(tb)tb.onclick=function(e){e.preventDefault();HV='main';home()};
   $$('[data-sk]').forEach(function(b){b.onclick=function(){Q={mode:'skill',skill:b.getAttribute('data-sk'),requeue:[],count:0,clean:0};nextRep()}});
   $$('[data-real]').forEach(function(b){b.onclick=function(){Q={mode:'skill',skill:b.getAttribute('data-real'),real:true,requeue:[],count:0,clean:0};nextRep()}});
   $('#reset').onclick=function(){store={sk:{},conf:{g:[0,0],f:[0,0],s:[0,0]},rules:[]};save();home()};
-  if(M.rules){var paint=function(){$('#rulelist').innerHTML=store.rules.map(function(r,i){return'<div class="rl"><span>'+esc(r)+'</span><button class="lk" data-del="'+i+'" type="button">remove</button></div>'}).join('')||'<p class="hint">Nothing yet. Write the rule you will follow when it is real money.</p>';
+  if(M.rules&&$('#rulelist')){var paint=function(){$('#rulelist').innerHTML=store.rules.map(function(r,i){return'<div class="rl"><span>'+esc(r)+'</span><button class="lk" data-del="'+i+'" type="button">remove</button></div>'}).join('')||'<p class="hint">Nothing yet. Write the rule you will follow when it is real money.</p>';
       $$('[data-del]').forEach(function(b){b.onclick=function(){store.rules.splice(+b.getAttribute('data-del'),1);save();paint()}})};
     paint();$('#ruleadd').onclick=function(){var v=$('#rulein').value.trim();if(!v)return;store.rules.push(v);save();$('#rulein').value='';paint()}}
   window.scrollTo(0,0)}
@@ -365,8 +379,9 @@ function sheet(q){document.body.className='sheet';var n=+(/[?&]n=(\d+)/.exec(q)|
 function init(){
   if(/[?&]sheet=/.test(location.search)){sheet(location.search);return}
   viewEl=$('#view');askEl=$('#ask');actEl=$('#act');tickEl=$('#tick');
-  $('#back').setAttribute('href',M.back);$('#backname').textContent=M.name;
+  $('#back').setAttribute('href',M.back);if($('#backname'))$('#backname').textContent=M.name;
   $('#allskills').onclick=function(e){e.preventDefault();home()};
+  $('#allskills').lastChild.textContent='back';
   window.addEventListener('resize',redraw);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redraw);
   home();
   // for testing from the console: Practice.go('skill-id','own',seed)

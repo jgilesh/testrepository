@@ -7,11 +7,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../core/practice.css?v=1797873646">
+<link rel="stylesheet" href="../core/practice.css?v=1797876213">
+<style>
+/* "the hub" button and the way back in the top bar (2026-12-21): "the hub" always in the middle, the way back on the left only when there is one.
+   Both plain dark links with no box. See back-nav.js */
+.nav .has-hubbtn{position:relative}
+.nav a.back{background:none;border:0;border-radius:0;padding:8px 0;color:#3A3F4A;font-weight:600;gap:8px;text-decoration:none}
+.nav a.back svg{width:16px;height:16px}
+.nav a.back:hover{text-decoration:underline;text-underline-offset:4px;border:0}
+.nav a.back.gone{visibility:hidden}
+.hubbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;font:600 14px/1 'Work Sans',system-ui,-apple-system,sans-serif;color:#3A3F4A;background:none;border:0;padding:8px 4px;text-decoration:none;white-space:nowrap}
+.hubbtn svg{width:17px;height:17px;flex:none}
+.hubbtn:hover{text-decoration:underline;text-underline-offset:4px}
+.nav a.back:focus-visible,.hubbtn:focus-visible{outline:2px solid #FF993F;outline-offset:3px;border-radius:6px}
+@media (max-width:640px){
+  .hubbtn{padding:10px}
+  .hubbtn span{display:none}
+  .hubbtn svg{width:21px;height:21px}
+  .nav a.back{max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art-chain" viewBox="0 0 240 180">
+  <rect x="28" y="28" width="184" height="128" rx="14" fill="#F9F6F1" stroke="currentColor" stroke-width="4"/>
+  <path d="M28 42a14 14 0 0 1 14-14h156a14 14 0 0 1 14 14v12H28z" fill="#3A3F4A"/>
+  <rect x="104" y="54" width="32" height="100" fill="#F4D7C3"/>
+  <path d="M30 80h180M30 106h180M30 132h180" stroke="#D6D1CB" stroke-width="3"/>
+  <rect x="30" y="80" width="180" height="26" fill="#FF993F"/>
+  <g stroke-linecap="round" stroke-width="6">
+    <path d="M44 41h30M160 41h36" stroke="#F9F6F1" opacity=".7"/>
+    <path d="M44 67h36M156 67h40M44 119h28M160 119h36M44 145h34M154 145h42" stroke="#D6D1CB"/>
+    <path d="M44 93h40M156 93h40" stroke="#F9F6F1"/>
+    <path d="M112 67h16M112 119h16M112 145h16" stroke="#3A3F4A" opacity=".45"/>
+    <path d="M112 93h16" stroke="#3A3F4A"/>
+  </g>
+</symbol></svg>
+<script>window.PRACTICE_COVER={cls:"light",art:"art-chain",num:"03"};</script>
 <header class="nav"><div class="wrap">
-  <a class="back" id="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="backname">module</span></a>
+  <a class="back" id="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   <a class="brand" href="/" aria-label="demystified, the hub"><img class="wm" src="/wordmark.svg" alt="demystified" width="128" height="28"></a>
 </div></header>
 <main class="wrap">
@@ -36,8 +70,47 @@
   <div class="slog">first-gen, not last.</div>
 </div></footer>
 <script>window.PRACTICE_KEY="chain";</script>
-<script src="../core/lib.js?v=1797873646"></script>
-<script src="module.js?v=1797873646"></script>
-<script src="../core/app.js?v=1797873646"></script>
+<script src="../core/lib.js?v=1797876213"></script>
+<script src="module.js?v=1797876213"></script>
+<script src="../core/app.js?v=1797876213"></script>
+<script>
+(function () {
+  // Top bar on every module, tool and practice page (John, 2026-12-21):
+  //  · "the hub", with a house, is always in the middle.
+  //  · the way back ("← trade planning") shows on the left only when you came from another page of the hub
+  //    that is not the hub itself. It returns to that page on the same section (history.back keeps the
+  //    scroll and the open section). Opened from the hub, or directly (Kajabi, a bookmark), it stays hidden.
+  //  · both are plain dark links, no box.
+  var NAMES = {"/": "the hub", "/options-101/foundations/": "foundations", "/options-101/introduction/": "intro to options", "/options-101/options-chain/": "the options chain", "/options-101/technical-analysis/": "technical analysis", "/options-101/trade-planning/": "trade planning", "/options-101/trade-planning/planner/": "trade planner", "/options-101/trade-management/": "trade management", "/tools/pre-trade-checklist/": "pre-trade checklist", "/tools/options-calculator/": "options calculator", "/tools/flashcards/": "flashcards", "/tools/growth-calculator/": "growth calculator", "/tools/trading-journal/": "trading journal", "/tools/passive-income-calculator/": "passive income calculator", "/practice/foundations/": "foundations practice", "/practice/introduction/": "intro to options practice", "/practice/options-chain/": "the options chain practice", "/practice/technical-analysis/": "technical analysis practice", "/practice/trade-planning/": "trade planning practice", "/practice/trade-management/": "trade management practice"};
+  function key(p) { p = p.replace(/index\.html$/, ''); return p.slice(-1) === '/' ? p : p + '/'; }
+  var back = document.querySelector('.nav a.back');
+  if (!back) return;
+  var here = key(location.pathname), prev = null;
+  try {
+    var r = document.referrer ? new URL(document.referrer) : null;
+    if (r && r.origin === location.origin && key(r.pathname) !== here && NAMES[key(r.pathname)]) prev = key(r.pathname);
+  } catch (e) {}
+  var hub = document.createElement('a');
+  hub.className = 'hubbtn';
+  hub.href = '/';
+  hub.setAttribute('aria-label', 'go to the hub');
+  hub.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7M6.5 10v9.5h11V10" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the hub</span>';
+  back.insertAdjacentElement('afterend', hub);
+  back.parentElement.classList.add('has-hubbtn');
+  if (!prev || prev === '/') {
+    back.classList.add('gone');
+    back.setAttribute('aria-hidden', 'true');
+    back.tabIndex = -1;
+    return;
+  }
+  [].slice.call(back.childNodes).forEach(function (n) { if (n.nodeType === 3 || (n.nodeType === 1 && n.tagName !== 'svg' && n.tagName !== 'SVG')) back.removeChild(n); });
+  back.appendChild(document.createTextNode(NAMES[prev]));
+  back.setAttribute('href', prev);
+  back.addEventListener('click', function (e) {
+    if (history.length > 1) { e.preventDefault(); history.back(); }
+  });
+})();
+</script>
 </body>
 </html>
