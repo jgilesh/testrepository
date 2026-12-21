@@ -205,8 +205,8 @@ P.module({
      if(lvl===0)rows.push(['still missing from the emergency fund',usd(gap)]);
      rows.push(['she could lose completely without it hurting',usd(lose)]);
      if(lvl===2)rows.push(r.pick([['a group chat says','"this one doubles by Friday"','soft'],['her trading money this month','down '+usd(r.num(60,400,10)),'dn'],['what she feels like putting in a trade','all of it','soft']]));
-     return{ask:'This money just arrived. How much goes to the emergency fund, and what is the most that can go to trading?',
-       sub:'Give every dollar a home first.',
+     return{ask:'Where does this money go? It just arrived: first how much goes to the emergency fund, then the most that can go to trading.',
+       sub:null,
        hint:'Take out what she needs soon. Then fill the emergency fund. From what is left, trading gets only what she could lose completely.',
        view:{type:'facts',title:'this month',rows:rows},
        input:{type:'fields',fields:[{id:'ef',label:'to the emergency fund',unit:'$'},{id:'trade',label:'the most that can go to trading',unit:'$'}]},
@@ -240,7 +240,7 @@ P.module({
      else if(lvl===1)cards=[{title:'everything she owns',rows:r.shuffle([['401(k) at work · funds',usd(k401)],['brokerage · long-term holds',usd(hold)],['brokerage · options and short trades',usd(active)]]).concat([['new money each month',usd(add),'soft']])}];
      else cards=[{title:'at her broker',rows:r.shuffle([['long-term holds',usd(hold)],['options and short trades',usd(active)]]).concat([['new money each month',usd(add),'soft']])},{title:'elsewhere',rows:[['401(k) at work · funds',usd(k401)],['IRA · a broad market fund',usd(ira)]]}];
      var want=inR?'keep':'core',noRet=active/(total-k401-ira)*100;
-     return{ask:'What share of her whole portfolio is active money, and what does she do about it?',
+     return{ask:'Is her split right? Work out what share of everything she owns is active money, then choose what she does next.',
        sub:lvl===0?null:'Options and short trades are the active money. Everything held for the long term is the core.',
        hint:'Divide the active money by everything she owns. Dominique\u2019s guide is about 20 percent active, and 10 to 30 percent is the comfortable range.',
        view:{type:'facts',cards:cards},
@@ -290,7 +290,7 @@ P.module({
          return{ok:ok,t:pre+(canNow?usd(Y)+' is inside the '+usd(now)+' of her own cash she can use for options today.':
            margin?usd(Y)+' is more than her own '+usd(now)+'. The '+usd(M)+' of margin cannot fill the gap, because options are bought with cash only. She adds cash or passes.':
            usd(Y)+' is more than the '+usd(now)+' that is settled. She waits for the '+usd(S)+' to settle, or adds cash. Dominique: until you are comfortable with margin, you wait until tomorrow or add more cash.')}}};
-     return{ask:'It is noon. How much can she put into an option right now, and how much once today\u2019s sale has settled?',
+     return{ask:'What can she spend right now? It is noon, and she sold something today. Find what can go into an option now, and once that sale settles.',
        sub:(margin?'A margin account.':'A cash account.')+' Predict the number before the screen shows it.',
        hint:margin?'On margin, sale money does not wait. But the borrowed part never buys options.':'In a cash account, only settled cash is spendable. Today\u2019s sale has not settled yet.',
        view:{type:'facts',cards:cards},
@@ -383,7 +383,7 @@ P.module({
      if(lvl===0)rows.push(['one contract','100 shares']);
      if(lvl===2){rows.push(['the stock trades at',usd(prem<2?r.num(9,95,.01):r.num(60,420,.01),2),'soft']);rows.push(['she tells herself',r.pick(['"it is only one trade"','"I will size down next time"','"this one feels different"']),'soft'])}
      var range=small?'5 to 10 percent, because the account is $1,000 or less: '+usd(acct*.05)+' to '+usd(cap):'3 to 5 percent: '+usd(acct*.03)+' to '+usd(cap);
-     return{ask:'She is looking at one contract. What does it cost, what is the most one position should cost on this account, and does it fit?',
+     return{ask:'Does one contract fit? Work out what it costs and the most one position should cost on this account, then say if it fits.',
        hint:'The premium is per share and a contract is 100 shares. The size range depends on the account: 3 to 5 percent, or 5 to 10 percent when the account is $1,000 or less.',
        view:{type:'facts',rows:rows},
        input:{type:'fields',fields:[{id:'cost',label:'one contract costs',unit:'$'},{id:'cap',label:'the most one position should cost here',unit:'$'},
