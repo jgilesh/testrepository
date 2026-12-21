@@ -378,3 +378,37 @@ body.sheet{background:#fff;padding:16px;font-size:13px}
 /* "one topic at a time": white, like the back button (John, 2026-12-21) */
 #topics{background:#fff;border:1.5px solid var(--timb)}
 #topics:hover{background:#fff;border-color:var(--char)}
+
+/* the rep screen (John, 2026-12-21): one headline (the question), the stage as a small orange tag with the
+   skill name beside it, a slim "how sure are you?" row, and fewer boxes */
+.ptitle{display:none}
+.phead{padding:18px 0 12px}
+.replabel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--taupe);margin-bottom:10px}
+.replabel .stg{background:var(--prin);color:var(--char);padding:5px 9px;border-radius:7px;font-size:10.5px;letter-spacing:1.6px}
+.conf2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.clab2{font-size:14px;font-weight:600;color:var(--char)}
+.seg2{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg2 button{font:inherit;font-size:14px;font-weight:600;height:38px;padding:0 14px;border-radius:10px;border:1.5px solid var(--timb);background:#fff;color:var(--char);cursor:pointer}
+.seg2 button:hover:not(:disabled){border-color:var(--char)}
+.seg2 button:disabled{color:var(--timb);cursor:default}
+.chint{margin-top:2px;font-size:12.5px}
+.hintbox{background:none;border-radius:0;border-left:3px solid var(--peach);padding:2px 0 2px 14px;margin-top:14px}
+.sigs{gap:0;border-top:1px solid rgba(58,63,74,.12)}
+.sig{border:0;border-bottom:1px solid rgba(58,63,74,.12);border-radius:0;background:transparent;padding:14px 2px;align-items:center}
+.sig[aria-pressed="true"],.sig.wrong{border-color:rgba(58,63,74,.12)}
+.sig .box{margin-top:0}
+.sig.wrong::after{margin-left:auto;padding-left:12px;font-size:12.5px;font-weight:600;white-space:nowrap;color:var(--bear)}
+.sig.wrong.yes::after{content:"this one counts"}
+.sig.wrong.no::after{content:"doesn\2019t count"}
+.sig b{font-weight:400}
+.fb,.fb.miss{background:none;border:0;border-top:1px solid rgba(58,63,74,.14);border-radius:0;padding:18px 0 0;animation:none}
+.fb .v{display:flex;align-items:center;gap:10px}
+.fb .v::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--bull);flex:none}
+.fb.miss .v::before{background:var(--bear)}
+.rule,.whyback,.fb.miss .rule,.fb.miss .whyback{background:none;border-radius:0;border-left:3px solid var(--timb);padding:2px 0 2px 14px;margin-top:14px}
+.fbtns{align-items:center;gap:18px;margin-top:18px}
+.fbtns .btn{flex:0 0 auto}
+.fbtns #again{background:none;border:0;padding:0;color:var(--char);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.fbtns #again svg{color:var(--char);width:14px;height:14px}
+.fbtns #next{order:-1}
+@media(max-width:860px){.conf2{gap:8px}.seg2 button{height:40px;padding:0 12px;font-size:13.5px}}

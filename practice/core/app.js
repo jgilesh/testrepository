@@ -184,7 +184,7 @@ function runStep(rep){gen++;cancelAnimationFrame(raf);R.rep=rep;R.step++;R.done=
   var sk=R.sk,hide=R.kind==='mixed',s=st(sk.id),prog=R.kind==='guided'?(s.g+1)+' of '+G.guided:R.kind==='own'?s.c+' of '+G.own+' clean':'';
   $('#skname').textContent=hide?'what is this one?':sk.name;$('#stagechip').textContent=STAGE_LABEL[R.kind]+(prog?' · '+prog:'');$('#stagechip').className='chip '+R.kind;
   $('#tally').textContent=Q.count?Q.count+' rep'+(Q.count===1?'':'s')+' this visit · '+Q.clean+' clean':'';
-  askEl.innerHTML='<h2>'+esc(rep.ask)+'</h2>'+(rep.sub?'<p>'+esc(rep.sub)+'</p>':'')+(R.kind==='guided'&&rep.hint?'<div class="hintbox"><b>how the experts look at it</b>'+esc(rep.hint)+'</div>':'');
+  askEl.innerHTML='<div class="replabel"><span class="stg '+R.kind+'">'+esc(STAGE_LABEL[R.kind]+(prog?' · '+prog:''))+'</span><span class="sn">'+esc(hide?'what is this one?':sk.name)+'</span></div><h2>'+esc(rep.ask)+'</h2>'+(rep.sub?'<p>'+esc(rep.sub)+'</p>':'')+(R.kind==='guided'&&rep.hint?'<div class="hintbox"><b>how the experts look at it</b>'+esc(rep.hint)+'</div>':'');
   actEl.innerHTML='';renderView(rep);renderInput(rep)}
 function renderView(rep){var V=rep.view||{type:'none'};$('.stage').className='stage v-'+V.type;CS=null;C=null;
   if(V.type==='chart'){prepView(V,rep);var inp=rep.input;
@@ -198,7 +198,7 @@ function renderView(rep){var V=rep.view||{type:'none'};$('.stage').className='st
   else if(V.type==='facts')viewEl.innerHTML=factsHTML(V);
   else if(V.type==='real')viewEl.innerHTML=realHTML(V);
   else viewEl.innerHTML=''}
-function redraw(){var pl=$('#plot');if(pl&&CS)drawChart(pl,R.rep.view,CS,R.rep)}
+function redraw(){var pl=$('#plot');if(pl&&CS&&R&&R.rep)drawChart(pl,R.rep.view,CS,R.rep)}
 function playTo(to,ms,done){var from=CS.shown,n=to-from;if(n<=0){CS.live=null;redraw();tick();done&&done();return}
   tween(ms*n,function(f){var pos=from+f*n,i=Math.min(to-1,Math.floor(pos));
     if(f>=1){CS.shown=to;CS.live=null}else{CS.shown=i;CS.live={i:i,f:pos-i}}redraw();tick()},done)}
@@ -236,9 +236,9 @@ function renderInput(rep){var inp=rep.input,h='';
   else if(inp.type==='number')h=fieldHTML({id:'_',label:inp.label||'your answer',unit:inp.unit,placeholder:inp.placeholder,help:inp.help});
   else if(inp.type==='fields')h='<div class="flds'+(inp.style==='ticket'?' ticket2':'')+'">'+(inp.title?'<div class="ftitle">'+esc(inp.title)+'</div>':'')+inp.fields.map(fieldHTML).join('')+'</div>';
   var quick=rep.quick||R.kind==='real';
-  h+='<div class="commit" id="commit">'+(!quick&&R.kind!=='guided'?'<input class="why" id="why" type="text" maxlength="160" autocomplete="off" placeholder="why? one line, in your own words (optional)">':'')+
+  h+='<div class="commit" id="commit">'+(!quick&&R.kind!=='guided'?'<input class="why" id="why" type="text" maxlength="160" autocomplete="off" placeholder="why? in your own words (optional)">':'')+
      (quick?'<button class="btn" data-c="x" disabled>'+(R.kind==='real'?'done, check it':'lock it in')+' '+IC.arrow+'</button>':
-      '<div class="clabel">lock it in. how sure are you?</div><div class="conf"><button class="btn ghost" data-c="g" disabled>guessing</button><button class="btn ghost" data-c="f" disabled>fairly sure</button><button class="btn" data-c="s" disabled>sure</button></div>')+'</div><div id="fbslot"></div>';
+      '<div class="conf2"><span class="clab2">how sure are you?</span><div class="seg2"><button type="button" data-c="g" disabled>guessing</button><button type="button" data-c="f" disabled>fairly sure</button><button type="button" data-c="s" disabled>sure</button></div></div><p class="hint chint">Tap one to lock it in.</p>')+'</div><div id="fbslot"></div>';
   actEl.innerHTML=h;
   actEl.onclick=function(e){if(R.done)return;var b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-c')){if(!b.disabled)commit(b.getAttribute('data-c'));return}
