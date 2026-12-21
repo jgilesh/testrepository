@@ -179,12 +179,18 @@ function startRep(sk,kind,seed){gen++;cancelAnimationFrame(raf);
   seed=seed||Math.floor(Math.random()*2e9)+1;var r=P.rng(seed),rep=kind==='real'?sk.real(r):sk.gen(r,kind==='mixed'?(st(sk.id).c>=G.own?2:1):lvlOf(kind));
   R={sk:sk,kind:kind,seed:seed,allOk:true,step:0,conf:null,why:''};Q.last=sk.id;
   show('play');runStep(rep);window.scrollTo(0,0)}
+// the question is the only big line; the other sentences of the ask (context or instruction) join the small line (John, 2026-12-21)
+function askHTML(rep){var parts=rep.ask.match(/[^.?!]+[.?!]+["”]?/g)||[rep.ask],qi=-1;
+  parts=parts.map(function(x){return x.trim()});for(var i=0;i<parts.length;i++)if(/\?["”]?$/.test(parts[i])){qi=i;break}
+  if(qi<0)qi=0;var head=parts[qi],rest=parts.filter(function(x,i){return i!==qi}).join(' ');
+  var small=[rest,rep.sub].filter(Boolean).join(' ');
+  return'<h2>'+esc(head)+'</h2>'+(small?'<p>'+esc(small)+'</p>':'')}
 var STAGE_LABEL={guided:'guided',own:'on your own',hard:'extra, harder',real:'for real',mixed:'mixed reps'};
 function runStep(rep){gen++;cancelAnimationFrame(raf);R.rep=rep;R.step++;R.done=false;R.ans=undefined;tickEl.innerHTML='';
   var sk=R.sk,hide=R.kind==='mixed',s=st(sk.id),prog=R.kind==='guided'?(s.g+1)+' of '+G.guided:R.kind==='own'?s.c+' of '+G.own+' clean':'';
   $('#skname').textContent=hide?'what is this one?':sk.name;$('#stagechip').textContent=STAGE_LABEL[R.kind]+(prog?' · '+prog:'');$('#stagechip').className='chip '+R.kind;
   $('#tally').textContent=Q.count?Q.count+' rep'+(Q.count===1?'':'s')+' this visit · '+Q.clean+' clean':'';
-  askEl.innerHTML='<div class="replabel"><span class="stg '+R.kind+'">'+esc(STAGE_LABEL[R.kind]+(prog?' · '+prog:''))+'</span><span class="sn">'+esc(hide?'what is this one?':sk.name)+'</span></div><h2>'+esc(rep.ask)+'</h2>'+(rep.sub?'<p>'+esc(rep.sub)+'</p>':'')+(R.kind==='guided'&&rep.hint?'<div class="hintbox"><b>how the experts look at it</b>'+esc(rep.hint)+'</div>':'');
+  askEl.innerHTML='<div class="replabel"><span class="stg '+R.kind+'">'+esc(STAGE_LABEL[R.kind]+(prog?' · '+prog:''))+'</span><span class="sn">'+esc(hide?'what is this one?':sk.name)+'</span></div>'+askHTML(rep)+(R.kind==='guided'&&rep.hint?'<div class="hintbox"><b>how the experts look at it</b>'+esc(rep.hint)+'</div>':'');
   actEl.innerHTML='';renderView(rep);renderInput(rep)}
 function renderView(rep){var V=rep.view||{type:'none'};$('.stage').className='stage v-'+V.type;CS=null;C=null;
   if(V.type==='chart'){prepView(V,rep);var inp=rep.input;
