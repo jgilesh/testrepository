@@ -518,7 +518,7 @@ SK.push({id:'ta-trend-range-chop',section:'patterns',name:'trend, range or chop'
     :kind==='range'?'Price has gone back and forth between about '+LO+' and '+HI+', and right now it sits in the middle. That is a range. In the middle there is nothing for a buyer: the contract loses time while price goes nowhere.'
     :'Price is not stepping up and not stepping down: the candles overlap, with long wicks both ways, between about '+LO+' and '+HI+'. That is chop.'+(big?' The big last candle is still inside that band.':'')+' A buyer of calls or puts waits.';
   var out=trend?(good?' The trend carried on.':' This time the trend broke right after. The read was still right: you trade what the chart shows, and the stop is there for when it changes.'):' Six candles later price is still inside the same band. A contract bought here would mostly have lost time.';
-  return{ask:'Read the whole chart, not the last candle. What kind of market is this for a buyer of calls or puts?',
+  return{ask:'What kind of market is this? Read the whole chart, not the last candle, as a buyer of calls or puts.',
     hint:'Compare the swing highs with each other, then the swing lows. Both stepping up is an uptrend. Both stepping down is a downtrend. Anything else is sideways, and sideways means wait.',
     view:{type:'chart',tf:'daily',candles:C,after:A,touch:lvl===0&&trend?T.hs.map(function(t){return[t,s.at('h')]}).concat(T.ls.map(function(t){return[t,s.at('l')]})):null},
     input:{type:'choice',options:[{id:'call',label:'trending up',sub:'higher highs and higher lows: calls fit',tone:'call'},{id:'put',label:'trending down',sub:'lower highs and lower lows: puts fit',tone:'put'},{id:'wait',label:'sideways',sub:'a range or chop: a buyer waits',tone:'wait'}]},
@@ -648,7 +648,7 @@ SK.push({id:'ta-ma-read',section:'indicators',name:'the 50 and the 200',goal:'Sa
   var out=kind==='bounced'?(good?' It carried on from there.':' This time it did not last. One line holding once is a clue, not a promise.')
     :kind==='broke'?(good?' This time it got back across the line a few candles later. The break was still real when you read it.':' It kept going toward the 200.')
     :(good?' The next candles decided it: the 50 held.':' The next candles decided it: the 50 broke.');
-  return{ask:up?'Price pulled back to the 50 MA. Did it bounce, did it break, or is it not decided yet?':'Price rallied up to the 50 MA. Was it turned back, did it break through, or is it not decided yet?',
+  return{ask:up?'Price pulled back to the 50 MA. What did price do at the line?':'Price rallied up to the 50 MA. What did price do at the line?',
     hint:'The 50 is a line price either bounces from or breaks. Compare the last closes with the line. A wick through it and a close back is a bounce. Closes on the other side are a break.',
     view:view,input:{type:'choice',options:[{id:'bounced',label:up?'it bounced':'it was turned back',sub:up?'the 50 held as a floor':'the 50 held as a ceiling'},{id:'broke',label:'it broke through',sub:'closes on the other side of the 50'},{id:'undecided',label:'not decided yet',sub:'price is sitting on the 50'}]},
     reveal:{choice:kind},solution:kind,wrong:kind==='bounced'?'broke':'bounced',

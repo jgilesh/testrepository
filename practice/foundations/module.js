@@ -167,7 +167,7 @@ P.module({
          return{ok:ok,t:'Her tech share is '+pc(share)+'. New money with less tech than that pulls the share down, and new money with more pushes it up. '+
            (on.length?'So '+nameOf(on)+' would lower it':'None of these would lower it')+(off.length?', and '+nameOf(off)+' would raise it.':'.')+' Steering new money is enough. She does not have to sell what she holds.'}}};
      var parts=all.filter(function(h){return h.tech>0}).map(function(h){return short(h.name)+' '+usd(h.tech)});
-     return{ask:'How much of her money is in tech, across all three accounts?',
+     return{ask:'How much of her money is in tech? Count all three accounts.',
        sub:'Count what sits inside the funds too.',
        hint:'Go fund by fund: value times its tech weight. Add the single tech companies in full. Then divide by everything she owns.',
        view:{type:'facts',cards:cards},

@@ -34,7 +34,7 @@ function go(r,from,to,n,u,noise){return n>0?P.tidy(P.walk(r,{start:from,unit:u,l
 function floorLows(cs,lvl,n){for(var i=0;i<(n==null?cs.length:n);i++)if(cs[i].l<lvl)cs[i].l=Math.min(lvl,cs[i].o,cs[i].c);return cs}
 // "how far is it down": the same first step in several skills
 function pctStep(tr,now,rows,sub,next){var p=pctNum(tr,now),d=cents(tr.paid-now),w=Math.round(d*100);if(P.near(w,p,2))w=p+14;
-  return{ask:'First the number: how far is the contract down, in percent?',sub:sub,quick:true,
+  return{ask:'How far down is the contract? In percent.',sub:sub,quick:true,
     hint:'What you paid, minus what it is worth now, divided by what you paid.',
     view:{type:'facts',title:'the contract',rows:rows},input:{type:'number',unit:'%',label:'down'},solution:p,wrong:w,
     judge:function(v){v=Math.abs(v);var calc=u2(tr.paid)+' minus '+u2(now)+' is '+u2(d)+'. '+u2(d)+' ÷ '+u2(tr.paid)+' = '+p+'%.';
@@ -253,7 +253,7 @@ S.push({id:'management-profit-before-target',section:'winner',name:'profit befor
         if(okAlso)return a==='hold'?{ok:true,t:'You would still get in here: '+left+' days left, no big report due, the stock above '+usd(inv)+'. So the plan stands and the order at '+u2(lim)+' does the waiting. Holding on purpose is different from holding for more.'}
           :{ok:true,v:'also fine.',t:'Taking a profit early is always allowed: Dominique and Sheereen say see profit, take profit, and it is the one change Leila lets herself make mid-trade. Know that it was a choice. With '+left+' days left and nothing due, the plan also allowed you to hold for '+u2(lim)+'.'};
         return a==='bank'?{ok:true,v:usd(profit)+' banked.',t:WHYNOT[cs]}:{ok:false,v:cs==='news'?'that is holding through the news.':'the clock changed the trade.',t:WHYNOT[cs]}}};
-    return{ask:'First the number: how much profit is on the table right now?',sub:'Day '+passed+' of the trade.',quick:true,
+    return{ask:'How much profit is there right now?',sub:'Day '+passed+' of the trade.',quick:true,
       hint:'What it is worth now minus what you paid, × 100, × the number of contracts.',
       view:{type:'facts',title:'your position',rows:[['position',n+' × '+tr.label],['paid',u2(tr.paid)],['now',u2(now),'up'],['sell order waiting at',u2(lim)],['days left',String(left)]]},
       input:{type:'number',unit:'$',label:'open profit'},solution:profit,wrong:cents((now-tr.paid)*n),
@@ -297,7 +297,7 @@ S.push({id:'management-runner',section:'winner',name:'sell part, trail the rest'
     var k1=r.pick(lvl===0?['below','above','above']:['below','below','wick','wick','above']);
     var k2=r.pick(['below','below','above']),A=dayStep(T,cs,k1,1);
     if(k1!=='below'){var B=dayStep(A.d,A.all,k2,2);A.rep.then=function(){return B.rep};A.rep.quick=true}
-    return{ask:'The first target is here. How many do you sell now, and where does the trail sit tomorrow?',
+    return{ask:'The first target is here. How many do you sell now? Then set tomorrow\u2019s trail for the rest.',
       sub:'The plan: '+planTxt+' Today the contract reached '+u2(lim)+'. Today\u2019s candle: high '+usd(T.h,2)+', low '+usd(T.l,2)+'.',quick:true,
       hint:'Sell what the plan says: not all of them, not none. Midpoint = (high + low) ÷ 2.',
       view:{type:'chart',tf:'daily',candles:cs,from:7,marks:[{i:6,at:'l',t:'buy',tone:'buy'},{i:cs.length-1,at:'h',t:'first target',tone:'sell'}]},
@@ -456,7 +456,7 @@ S.push({id:'management-roll-offer',section:'loser',name:'the roll button',
         if(a==='roll')return{ok:false,v:'not a rescue.',t:'The button sells the old contract and buys a new one, and it skips the only question that matters: would you open that new trade today? '+W};
         if(cs==='fresh'&&a==='close')return{ok:true,v:'also fine.',t:'Closing and stopping keeps your money and your attention for the next setup, and that is never wrong. The other honest path: plan the '+(left+add)+'-day contract as a brand-new trade and take it only if it passes on its own.'};
         return{ok:false,t:W}}};
-    return{ask:'The app offers a "roll". Before any decision: what would one tap really do to your money?',
+    return{ask:'The app offers a "roll". What would one tap really do? Look at your money before you decide.',
       sub:'You hold '+pl(n,'contract')+', bought at '+u2(tr.paid)+'.',quick:true,
       hint:'Selling the old contract makes the loss real: (paid minus the sale price) × 100 × contracts. The new contract costs its full price, not the "net cost" on the screen.',
       view:{type:'facts',cards:[{title:'your position',rows:[['position',n+' × '+tr.label],['paid',u2(tr.paid)],['days left',String(left)]]},

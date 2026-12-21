@@ -275,7 +275,7 @@ P.module({
          :n>1&&onePct<=5?'That is over the 5% guide and under the 10% ceiling. Fewer contracts would bring it back: one costs '+usd(one)+', which is '+P.n(onePct,1)+'%.'
          :'That is over the 5% guide and under the 10% ceiling. A cheaper contract, often on a cheaper stock, would bring it back toward 5%.')
        :(n>1&&onePct<=10?'That is over 10%, the most for one trade. One contract would be '+usd(one)+', or '+P.n(onePct,1)+'%.':'That is over 10%, the most for one trade. Skip it or find a cheaper contract. Never stretch the size to make a trade fit.');
-     var rep={ask:'Before she sends this order: what does it cost, and does it fit her account?',
+     var rep={ask:'Does this order fit her account?',
        view:{type:'facts',title:'the order she is about to send',rows:rows,note:lvl===0?'5% of '+usd(acct)+' is '+usd(acct*.05)+'. 10% is '+usd(acct*.1)+'.':null},
        input:{type:'fields',fields:[{id:'cost',label:'cost of this order',unit:'$'},{id:'max',label:'the most this order can lose',unit:'$'},{id:'pct',label:'share of the account',unit:'%'},
          {id:'fit',label:'for this account it',type:'choice',options:[{id:'fits',label:'fits'},{id:'stretch',label:'is a stretch'},{id:'over',label:'is too big'}],help:lvl===0?'5% or less · between 5 and 10% · over 10%':null}]},

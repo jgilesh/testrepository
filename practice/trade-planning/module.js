@@ -357,7 +357,7 @@ P.module({
      var rows=[['account',usd(A)],['contract ask',u2(prem)+' per share']];
      if(lvl===0)rows.push(['5% of the account',usd(c5)]);
      var flavor=lvl===2?r.pick(['She is very sure about this one.','Her last two trades lost and she wants to win it back.','A friend bought 10 of these.']):'';
-     return{ask:'Size this trade: her dollar limit, and how many contracts.',
+     return{ask:'How big can this trade be? Her dollar limit, then how many contracts.',
        sub:(flavor?flavor+' ':'')+'Type 0 contracts if the answer is to skip it.',
        hint:'The limit comes first: 3 to 5% of the account. One contract costs the ask times 100. If one contract is over the limit, the answer is 0. Only an account of $1,000 or less may stretch to 10%, and only to get a single contract.',
        view:{type:'facts',title:'the trade',rows:rows},

@@ -428,7 +428,7 @@ P.module({
      var side=r.pick(['call','put']),nat=r.chance(lvl===0?.8:.62),n=r.int(1,lvl===0?2:5);
      var mark=r.num(.6,9,.05),half=Math.max(.01,Math.round(mark*(r.chance(.4)?r.num(.06,.14):r.num(.02,.05))*50)/100),bid=P.cents(mark-half),ask=P.cents(mark+half),tp=nat?ask:mark,over=P.cents((tp-mark)*100*n);
      var rows=[['buy to open',n+' '+side+(n>1?'s':'')],['bid',c2(bid)],['ask',c2(ask)],['limit price on the ticket',c2(tp)]];if(lvl===0)rows.unshift(['price setting',nat?'Natural':'Mark']);
-     return{ask:'Before she sends this: what is the ticket about to pay, and where should the limit be?',
+     return{ask:'What is this ticket about to pay? Then set the limit.',
        hint:'Work out the mark first: halfway between bid and ask. Then compare it with the price on the ticket. Natural fills a buy at the ask.',
        view:{type:'facts',title:'order ticket',rows:rows,note:'The app filled in the price. She has not sent the order.'},
        input:{type:'fields',style:'ticket',title:'check the ticket',fields:[{id:'mark',label:'the mark',unit:'$',help:'midpoint of bid and ask'},
@@ -539,7 +539,7 @@ P.module({
      if(!sell)cons=more?'A buy limit typed at '+c2(p0)+' would sit under the market and likely never fill.':'A buy limit typed at '+c2(p0)+' would be far above what the contract is worth now, and outside market hours spreads are wide: easy to overpay.';
      else cons=more?'A sell limit typed at '+c2(p0)+' would hand over about '+usd(P.cents((est-p0)*100))+' on one contract. An order placed off-hours fills at the price you typed.':'A sell limit typed at '+c2(p0)+' would sit above the market and not fill.';
      var f1=function(a){return live?a.stale==='live':a.stale==='old'},f2=function(a){return live?P.near(a.est,pNow,Math.max(.03,pNow*.03)):a.est>=lo&&a.est<=hi};
-     return{ask:'She is about to type a limit from the price on the chain. Is that price current, and what is the contract worth about now?',
+     return{ask:'She is about to type a limit from the price on the chain. Is that price still current?',
        hint:'First the clock: is the market open? If not, the chain shows the last close. Then use delta: the stock\u2019s move × delta is about how far the contract has moved.',
        view:{type:'facts',rows:[['time',clock],[eve?'stock at today\u2019s close':'stock at yesterday\u2019s close',usd(S0,2)],['stock right now',usd(S1,2),stockUp?'up':'dn'],['on the chain: '+K(k)+' '+side,c2(shown)],['delta',dl(dShown)],['she wants to',sell?'sell this contract':'buy this contract']]},
        input:{type:'fields',fields:[{id:'stale',label:'the price on the chain is',type:'choice',options:[{id:'live',label:'current'},{id:'old',label:'from the last close'}]},
@@ -577,7 +577,7 @@ P.module({
        for(var i=0;i<c.length;i++){var w=rows[c[i]];if(c[i]!==win&&spp(w)>.05&&spp(w)<.11)return null}
        return{S:S,exps:exps,good:good,wt:wt,win:win,nr:nr}});
      var exps=x.exps,W=exps[x.wt].rows[x.win],N=exps[x.wt].rows[x.nr];
-     return{ask:'Go through the chain and tap the one '+side+' that passes every check.',sub:lvl===2?'The chain opened on the nearest date.':'Time, delta, spread, volume and open interest, theta.',
+     return{ask:'Which '+side+' passes every check? Go through the chain and tap it.',sub:lvl===2?'The chain opened on the nearest date.':'Time, delta, spread, volume and open interest, theta.',
        hint:'In this order: 30 days or more. Delta .40 to .60. Spread under 5% of the ask is clean, over 10% is thin. Volume and open interest over about 500. Theta no more than half of delta.',
        view:{type:'chain',spot:x.S,side:side,exps:exps,open:0},
        input:{type:'row'},reveal:{rows:x.good},solution:x.good[0],wrong:{e:0,i:nearest(exps[0].rows)},
